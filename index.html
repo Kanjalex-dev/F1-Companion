@@ -561,6 +561,17 @@ select.compact { padding: 8px 10px; font-size: 13px; }
 
 .loading { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13px; }
 
+/* ---------- Temoin de fraicheur des donnees ----------
+   Vert : actualise a l'instant. Ambre : cache local, on est hors
+   ligne. Gris : instantane embarque, aucune actualisation reussie. */
+.syncdot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--muted); }
+.syncdot.s-live  { background: var(--live); }
+.syncdot.s-cache { background: var(--warn); }
+.syncdot.s-loading { background: var(--muted); animation: blink 1.2s ease-in-out infinite; }
+.syncdot.s-offline { background: var(--muted); }
+.syncwrap { display: flex; align-items: center; gap: 6px; }
+.syncwrap .lbl { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
 </style>
 
 <div class="app">
@@ -595,9 +606,9 @@ select.compact { padding: 8px 10px; font-size: 13px; }
    Heures en UTC, converties à l'affichage.
    ================================================================== */
 
-const SEASON = 2026;
-const SNAPSHOT = "2026-11-30";
-const STANDINGS_AFTER = 22;   // dernière manche prise en compte
+let SEASON = 2026;
+let SNAPSHOT = "2026-11-30";
+let STANDINGS_AFTER = 22;   // dernière manche prise en compte
 
 const ROUNDS = [
   { r:1,  name:"Grand Prix d'Australie",     circuit:"Albert Park",             city:"Melbourne",    cc:"AU", tz:"Australia/Melbourne",
@@ -1212,13 +1223,15 @@ function renderTopbar() {
   const el = $("topbar");
   const now = new Date();
   const cur = state.tab === "live" ? current(now) : null;
-  const gear = `<button class="pit-gear" data-goto="set" aria-label="Réglages">
+  const gear = `<button class="pit-gear" style="margin-left:0" data-goto="set" aria-label="Réglages">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7.2h4.4M13.2 7.2H20M4 16.8h8.4M17.2 16.8H20"/><circle cx="10.8" cy="7.2" r="2.4"/><circle cx="14.8" cy="16.8" r="2.4"/></svg>
     </button>`;
 
   if (!cur) {
     el.innerHTML = `<div class="pit-top">
-        <div class="wordmark">F1&nbsp;<span>COMPANION</span></div>${gear}
+        <div class="wordmark">F1&nbsp;<span>COMPANION</span></div>
+        <span class="syncdot s-${sync.state}" id="syncdot" style="margin-left:auto" aria-label="${esc(syncLabel())}" title="${esc(syncLabel())}"></span>
+        ${gear}
       </div>`;
     return;
   }
@@ -1231,6 +1244,7 @@ function renderTopbar() {
         <div class="pit-rd">MANCHE ${rd.r}${sprint ? " · <em>SPRINT</em>" : ""}</div>
         <div class="pit-gp">${esc(rd.city.toUpperCase())}</div>
       </div>
+      <span class="syncdot s-${sync.state}" id="syncdot" style="margin-left:auto" aria-label="${esc(syncLabel())}" title="${esc(syncLabel())}"></span>
       ${gear}
     </div>
     <div class="rail">${roundSessions(rd).map(x => railSeg(x, cur.s, now)).join("")}</div>`;
@@ -1790,10 +1804,18 @@ function renderSet() {
   $("s-set").innerHTML = `
     <div class="stack-l">
       <div class="sec">
-        <div class="eyebrow">Heure locale</div>
-        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-          <div style="font-size:13px">Toutes les heures sont converties dans ce fuseau.</div>
-          <div class="zone" id="zone"></div>
+        <div class="eyebrow">Données</div>
+        <div class="card stack-s">
+          <div class="syncwrap">
+            <span class="syncdot s-${sync.state}"></span>
+            <div style="font-size:13.5px;font-weight:600">${esc(syncLabel())}</div>
+            <button class="btn" id="resync" style="width:auto;margin-left:auto;padding:8px 12px;min-height:40px;font-size:12.5px">Actualiser</button>
+          </div>
+          <div class="prose">Saison ${sync.season} · source ${esc(sync.source)} · ${ROUNDS.length} manches, ${DRIVERS.length} pilotes, ${RESULTS.length} courses courues.
+            L'app se remet à jour à chaque ouverture et dès qu'elle retrouve le réseau ; sans réseau elle sert les dernières données reçues.</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px">
+            <span>Fuseau d'affichage</span><span class="zone" id="zone"></span>
+          </div>
         </div>
       </div>
 
@@ -2039,6 +2061,7 @@ $("watchbar").onclick = e => {
 };
 
 document.querySelector(".app").addEventListener("click", e => {
+  if (e.target.closest("#resync")) { refreshAll(); return; }
   const goto = e.target.closest("[data-goto]");
   if (goto) { show(goto.dataset.goto); return; }
 
@@ -2134,55 +2157,252 @@ setInterval(() => {
   }
 })();
 
-/* Rafraîchissement du calendrier depuis l'API.
-   Sur un artefact claude.ai, la politique de sécurité bloque les appels
-   sortants : échec immédiat et silencieux, la page garde ses données
-   embarquées. Héberge ce fichier ailleurs et l'appel passe. */
-(async function refresh() {
-  const TZ = {
-    albert_park:"Australia/Melbourne", shanghai:"Asia/Shanghai", suzuka:"Asia/Tokyo",
-    miami:"America/New_York", villeneuve:"America/Toronto", monaco:"Europe/Monaco",
-    catalunya:"Europe/Madrid", red_bull_ring:"Europe/Vienna", silverstone:"Europe/London",
-    spa:"Europe/Brussels", hungaroring:"Europe/Budapest", zandvoort:"Europe/Amsterdam",
-    monza:"Europe/Rome", madring:"Europe/Madrid", baku:"Asia/Baku",
-    sepang:"Asia/Kuala_Lumpur", marina_bay:"Asia/Singapore", americas:"America/Chicago",
-    rodriguez:"America/Mexico_City", interlagos:"America/Sao_Paulo", vegas:"America/Los_Angeles",
-    losail:"Asia/Qatar", yas_marina:"Asia/Dubai"
-  };
-  const iso = b => (b && b.date && b.time) ? b.date + "T" + b.time.replace("Z", "") + "Z" : null;
+/* ==================================================================
+   ACTUALISATION AU LANCEMENT
+   L'app affiche d'abord l'instantané embarqué (instantané, hors ligne),
+   puis interroge Jolpica et se remet à jour. Trois couches, dans cet
+   ordre de préférence : réseau → dernier cache local → instantané
+   embarqué. Objectif : plus jamais de données vieilles de six mois.
+   ================================================================== */
 
+/* L'API ne donne ni fuseau, ni code pays, ni nom français. Une heure
+   locale fausse est pire qu'une heure absente : on garde donc ces
+   trois-là en dur, par circuit, pour que même un calendrier de saison
+   inconnu s'affiche correctement. */
+const CIRCUITS = {
+  albert_park:  ["Australia/Melbourne",  "AU", "Grand Prix d'Australie",        "Albert Park",             "Melbourne"],
+  shanghai:     ["Asia/Shanghai",        "CN", "Grand Prix de Chine",           "Shanghai International",  "Shanghai"],
+  suzuka:       ["Asia/Tokyo",           "JP", "Grand Prix du Japon",           "Suzuka",                  "Suzuka"],
+  bahrain:      ["Asia/Bahrain",         "BH", "Grand Prix de Bahreïn",         "Bahrain International",   "Sakhir"],
+  jeddah:       ["Asia/Riyadh",          "SA", "Grand Prix d'Arabie saoudite",  "Jeddah Corniche",         "Djeddah"],
+  miami:        ["America/New_York",     "US", "Grand Prix de Miami",           "Miami International",     "Miami"],
+  villeneuve:   ["America/Toronto",      "CA", "Grand Prix du Canada",          "Gilles-Villeneuve",       "Montréal"],
+  imola:        ["Europe/Rome",          "IT", "Grand Prix d'Émilie-Romagne",   "Imola",                   "Imola"],
+  monaco:       ["Europe/Monaco",        "MC", "Grand Prix de Monaco",          "Circuit de Monaco",       "Monte-Carlo"],
+  catalunya:    ["Europe/Madrid",        "ES", "Grand Prix de Barcelone",       "Barcelona-Catalunya",     "Barcelone"],
+  red_bull_ring:["Europe/Vienna",        "AT", "Grand Prix d'Autriche",         "Red Bull Ring",           "Spielberg"],
+  silverstone:  ["Europe/London",        "GB", "Grand Prix de Grande-Bretagne", "Silverstone",             "Silverstone"],
+  spa:          ["Europe/Brussels",      "BE", "Grand Prix de Belgique",        "Spa-Francorchamps",       "Spa"],
+  hungaroring:  ["Europe/Budapest",      "HU", "Grand Prix de Hongrie",         "Hungaroring",             "Budapest"],
+  zandvoort:    ["Europe/Amsterdam",     "NL", "Grand Prix des Pays-Bas",       "Zandvoort",               "Zandvoort"],
+  monza:        ["Europe/Rome",          "IT", "Grand Prix d'Italie",           "Monza",                   "Monza"],
+  madring:      ["Europe/Madrid",        "ES", "Grand Prix d'Espagne",          "Madring",                 "Madrid"],
+  baku:         ["Asia/Baku",            "AZ", "Grand Prix d'Azerbaïdjan",      "Baku City",               "Bakou"],
+  sepang:       ["Asia/Kuala_Lumpur",    "MY", "Grand Prix de Malaisie",        "Sepang International",    "Kuala Lumpur"],
+  marina_bay:   ["Asia/Singapore",       "SG", "Grand Prix de Singapour",       "Marina Bay",              "Marina Bay"],
+  americas:     ["America/Chicago",      "US", "Grand Prix des États-Unis",     "Circuit of the Americas", "Austin"],
+  rodriguez:    ["America/Mexico_City",  "MX", "Grand Prix de Mexico",          "Hermanos Rodríguez",      "Mexico"],
+  interlagos:   ["America/Sao_Paulo",    "BR", "Grand Prix du Brésil",          "José Carlos Pace",        "São Paulo"],
+  vegas:        ["America/Los_Angeles",  "US", "Grand Prix de Las Vegas",       "Las Vegas Strip",         "Las Vegas"],
+  losail:       ["Asia/Qatar",           "QA", "Grand Prix du Qatar",           "Losail International",    "Lusail"],
+  yas_marina:   ["Asia/Dubai",           "AE", "Grand Prix d'Abu Dhabi",        "Yas Marina",              "Abu Dhabi"]
+};
+
+const TEAM_SHORT = { "RB F1 Team":"RB", "Alpine F1 Team":"Alpine", "Haas F1 Team":"Haas", "Cadillac F1 Team":"Cadillac" };
+const NAT_CC = { Italian:"IT", British:"GB", Monegasque:"MC", Dutch:"NL", Australian:"AU", French:"FR",
+  "New Zealander":"NZ", Argentine:"AR", Brazilian:"BR", German:"DE", Spanish:"ES", Thai:"TH", Japanese:"JP",
+  Canadian:"CA", Finnish:"FI", Mexican:"MX", American:"US", Swiss:"CH", Belgian:"BE", Danish:"DK", Swedish:"SE" };
+
+const sync = { state: "pending", at: null, source: "embarqué", season: SEASON, note: "" };
+
+async function jget(path, ms = 8000) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4000);
-    const res = await fetch(`https://api.jolpi.ca/ergast/f1/${SEASON}/races/?format=json&limit=100`, { signal: ctrl.signal });
-    clearTimeout(timer);
-    if (!res.ok) return;
+    const r = await fetch(`https://api.jolpi.ca/ergast/f1/${path}`, { signal: c.signal });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return (await r.json()).MRData;
+  } finally { clearTimeout(t); }
+}
 
-    const races = (await res.json())?.MRData?.RaceTable?.Races;
-    if (!Array.isArray(races) || !races.length) return;
+const isoOf = b => (b && b.date && b.time) ? b.date + "T" + b.time.replace("Z", "") + "Z" : null;
 
-    const fresh = races.map(x => {
-      const s = {};
-      const map = [["fp1", x.FirstPractice], ["fp2", x.SecondPractice], ["fp3", x.ThirdPractice],
-                   ["sq", x.SprintQualifying || x.SprintShootout], ["sprint", x.Sprint], ["q", x.Qualifying]];
-      for (const [k, box] of map) { const v = iso(box); if (v) s[k] = v; }
-      const r = iso({ date: x.date, time: x.time });
-      if (r) s.race = r;
-      if (!Object.keys(s).length) return null;
-      const known = ROUNDS.find(o => o.r === Number(x.round));
-      if (!known) return null;
-      return Object.assign({}, known, { s, tz: TZ[x.Circuit?.circuitId] || known.tz });
-    }).filter(Boolean);
+function mapRaces(races) {
+  const out = [];
+  for (const x of races) {
+    const s = {};
+    for (const [k, box] of [["fp1", x.FirstPractice], ["fp2", x.SecondPractice], ["fp3", x.ThirdPractice],
+                            ["sq", x.SprintQualifying || x.SprintShootout], ["sprint", x.Sprint], ["q", x.Qualifying]]) {
+      const v = isoOf(box); if (v) s[k] = v;
+    }
+    const rc = isoOf({ date: x.date, time: x.time });
+    if (rc) s.race = rc;
+    if (!Object.keys(s).length) continue;
 
-    if (fresh.length < 10) return;
-    ROUNDS.length = 0;
-    ROUNDS.push(...fresh.sort((a, b) => a.r - b.r));
+    const id = x.Circuit && x.Circuit.circuitId;
+    const c = CIRCUITS[id];
+    const known = ROUNDS.find(o => o.r === Number(x.round));
+    out.push({
+      r: Number(x.round),
+      name:    c ? c[2] : (known ? known.name : x.raceName),
+      circuit: c ? c[3] : (known ? known.circuit : (x.Circuit ? x.Circuit.circuitName : "—")),
+      city:    c ? c[4] : (known ? known.city : (x.Circuit && x.Circuit.Location ? x.Circuit.Location.locality : "—")),
+      cc:      c ? c[1] : (known ? known.cc : "INT"),
+      tz:      c ? c[0] : (known ? known.tz : "UTC"),
+      /* Circuit inconnu de la table : l'heure au circuit serait fausse,
+         on le signale au lieu de l'inventer. */
+      unknownTz: !c && !known,
+      s
+    });
+  }
+  return out.sort((a, b) => a.r - b.r);
+}
+
+function mapDrivers(list) {
+  return list.map(s => {
+    const d = s.Driver, t = s.Constructors[0].name;
+    return { p: Number(s.position), pts: Number(s.points), w: Number(s.wins),
+             code: d.code || d.driverId.slice(0, 3).toUpperCase(),
+             n: Number(d.permanentNumber || 0), first: d.givenName, last: d.familyName,
+             nat: NAT_CC[d.nationality] || "INT", team: TEAM_SHORT[t] || t };
+  });
+}
+
+function mapTeams(list) {
+  return list.map(s => ({ p: Number(s.position), team: TEAM_SHORT[s.Constructor.name] || s.Constructor.name,
+                          pts: Number(s.points), w: Number(s.wins) }));
+}
+
+/* Vainqueurs et poles en deux appels au lieu de quarante-six :
+   /results/1 et /qualifying/1 filtrent sur la première place.
+   Sur un week-end sprint l'API sert deux qualifications pour la même
+   manche sans les distinguer ; la principale étant la plus tardive,
+   on garde la dernière occurrence. */
+function mapResults(winRaces, poleRaces) {
+  const poles = new Map();
+  for (const r of poleRaces || []) {
+    const q = r.QualifyingResults && r.QualifyingResults[0];
+    if (q) poles.set(Number(r.round), q.Driver.code || null);
+  }
+  return (winRaces || []).map(r => {
+    const w = r.Results && r.Results[0];
+    if (!w) return null;
+    return { r: Number(r.round), win: w.Driver.code, winName: w.Driver.familyName,
+             winTeam: TEAM_SHORT[w.Constructor.name] || w.Constructor.name,
+             time: (w.Time && w.Time.time) || "—", pole: poles.get(Number(r.round)) || null };
+  }).filter(Boolean).sort((a, b) => a.r - b.r);
+}
+
+function applyPayload(p) {
+  if (p.rounds && p.rounds.length >= 5) { ROUNDS.length = 0; ROUNDS.push(...p.rounds); }
+  if (p.drivers && p.drivers.length)    { DRIVERS.length = 0; DRIVERS.push(...p.drivers); }
+  if (p.teams && p.teams.length)        { CONSTRUCTORS.length = 0; CONSTRUCTORS.push(...p.teams); }
+  if (p.results)                        { RESULTS.length = 0; RESULTS.push(...p.results); }
+  if (p.season) SEASON = p.season;
+  if (p.after != null) STANDINGS_AFTER = p.after;
+  if (p.at) SNAPSHOT = p.at.slice(0, 10);
+}
+
+/* Bascule de saison : en décembre comme en février, l'app doit montrer
+   la saison qui vient dès que l'API la publie, sans intervention. */
+async function pickSeason() {
+  const y = new Date().getFullYear();
+  const now = Date.now();
+  const grab = async n => {
+    try { return (await jget(`${n}/races/?format=json&limit=100`)).RaceTable.Races || []; }
+    catch (e) { return []; }
+  };
+  const cur = await grab(y);
+  /* Une séance encore à venir cette année : c'est la saison en cours. */
+  if (cur.some(x => new Date(isoOf({ date: x.date, time: x.time }) || 0) > now))
+    return { season: y, races: cur };
+  /* Sinon la suivante, dès que l'API la publie. */
+  const next = await grab(y + 1);
+  if (next.length) return { season: y + 1, races: next };
+  /* Ni l'une ni l'autre : on sert la dernière saison connue plutôt
+     qu'un écran vide — c'est le cas de janvier, avant que le calendrier
+     de la nouvelle saison soit publié. */
+  if (cur.length) return { season: y, races: cur };
+  const prev = await grab(y - 1);
+  return { season: y - 1, races: prev };
+}
+
+async function refreshAll() {
+  sync.state = "loading";
+  renderSyncDot();
+  try {
+    const { season, races } = await pickSeason();
+    if (!races || !races.length) throw new Error("calendrier vide");
+
+    const [ds, cs, win, pol] = await Promise.all([
+      jget(`${season}/driverstandings/?format=json&limit=40`).catch(() => null),
+      jget(`${season}/constructorstandings/?format=json&limit=20`).catch(() => null),
+      jget(`${season}/results/1/?format=json&limit=40`).catch(() => null),
+      jget(`${season}/qualifying/1/?format=json&limit=100`).catch(() => null)
+    ]);
+
+    const dl = ds && ds.StandingsTable.StandingsLists[0];
+    const cl = cs && cs.StandingsTable.StandingsLists[0];
+
+    const payload = {
+      season,
+      rounds:  mapRaces(races),
+      drivers: dl ? mapDrivers(dl.DriverStandings) : null,
+      teams:   cl ? mapTeams(cl.ConstructorStandings) : null,
+      results: mapResults(win && win.RaceTable.Races, pol && pol.RaceTable.Races),
+      after:   dl ? Number(dl.round) : null,
+      at:      new Date().toISOString()
+    };
+
+    applyPayload(payload);
+    store.set("cache", payload);
+    sync.state = "live"; sync.at = payload.at; sync.source = "Jolpica-F1"; sync.season = season;
     state.live = true;
     render();
-  } catch (e) { /* réseau bloqué : les données embarquées font le travail */ }
+  } catch (e) {
+    /* Hors ligne, API en panne, réseau d'hôtel capricieux : on retombe
+       sur le dernier cache, puis sur l'instantané embarqué. */
+    const c = store.get("cache", null);
+    if (c && c.rounds) {
+      applyPayload(c);
+      sync.state = "cache"; sync.at = c.at; sync.source = "cache local"; sync.season = c.season || SEASON;
+      state.live = true;
+      render();
+    } else {
+      sync.state = "offline"; sync.note = e.message || "réseau";
+      renderSyncDot();
+    }
+  }
+}
+
+function syncLabel() {
+  if (sync.state === "live")    return "À jour · " + new Date(sync.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  if (sync.state === "cache")   return "Hors ligne · dernières données du " + new Date(sync.at).toLocaleDateString("fr-FR");
+  if (sync.state === "loading") return "Actualisation…";
+  return "Hors ligne · instantané du " + new Date(SNAPSHOT).toLocaleDateString("fr-FR");
+}
+
+function renderSyncDot() {
+  const el = document.getElementById("syncdot");
+  if (!el) return;
+  el.className = "syncdot s-" + sync.state;
+  el.setAttribute("aria-label", syncLabel());
+  el.title = syncLabel();
+}
+
+/* Au retour du réseau ou quand l'app revient au premier plan après une
+   mise en veille, on resynchronise : c'est le cas réel de l'icône sur
+   l'écran d'accueil, rouverte des jours plus tard. */
+window.addEventListener("online", () => refreshAll());
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  const age = sync.at ? Date.now() - new Date(sync.at).getTime() : Infinity;
+  if (age > 15 * 60 * 1000) refreshAll();
+});
+
+/* Le cache local d'abord — il évite d'afficher l'instantané de build
+   une seconde avant que le réseau réponde — puis le réseau. */
+(function bootData() {
+  const c = store.get("cache", null);
+  if (c && c.rounds && c.rounds.length) {
+    applyPayload(c);
+    sync.state = "cache"; sync.at = c.at; sync.source = "cache local"; sync.season = c.season || SEASON;
+    state.live = true;
+  }
 })();
 
 show("live");
+refreshAll();
 
 /* Raccourci : ouvrir la page sur #watch va droit à la séance courante.
    Permet une seconde icône d'écran d'accueil qui lance en un tap. */
