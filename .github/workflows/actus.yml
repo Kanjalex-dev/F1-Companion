@@ -1,0 +1,38 @@
+name: Actus F1
+
+# Les flux RSS ne renvoient aucun en-tete CORS : une page web ne peut pas
+# les lire. On les recupere ici, cote serveur, et on ecrit le resultat
+# dans le depot, que l'app lit en meme origine.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actus
+  cancel-in-progress: false
+
+jobs:
+  actus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Recuperer les titres
+        run: node scripts/actus.mjs
+      - name: Publier si la liste a change
+        run: |
+          if [ -n "$(git status --porcelain data/actus.json)" ]; then
+            git config user.name "IE DIGITAL"
+            git config user.email "contact@iedigital.fr"
+            git add data/actus.json
+            git commit -m "Actus F1 $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          else
+            echo "rien de neuf"
+          fi
