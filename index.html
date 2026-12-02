@@ -1084,6 +1084,8 @@ const SOURCES = [
 
 /* ------------------------------------------------------------------
    URLS DE DIRECT — candidates, NON VÉRIFIÉES.
+   À ne pas confondre avec le champ `conf` de SOURCES, qui porte sur la
+   fiabilité de l'information de droits de diffusion, pas sur l'URL.
 
    Les `url` ci-dessus sont des pages d'accueil qui obligent à chercher
    le flux. Ces `LIVE_URLS` visent la page du player en direct.
@@ -1932,7 +1934,7 @@ function renderGP() {
   const wb = watchNow();
 
   const chip = v.src
-    ? `<a class="vchip v-${v.level}" data-goto="tv" href="#tv"><i></i><span>${esc(v.src.name.toUpperCase())} · ${v.src.kind === "free" ? "GRATUIT" : "ABONNEMENT"}${v.src.conf === "ok" ? " · VÉRIFIÉ" : " · À CONFIRMER"}</span></a>`
+    ? `<a class="vchip v-${v.level}" data-goto="tv" href="#tv"><i></i><span>${esc(v.src.name.toUpperCase())} · ${v.src.kind === "free" ? "GRATUIT" : "ABONNEMENT"}${v.src.conf === "ok" ? "" : " · DROITS À CONFIRMER"}</span></a>`
     : `<a class="vchip v-none" data-goto="tv" href="#tv"><i></i><span>AUCUNE SOURCE RÉFÉRENCÉE</span></a>`;
 
   $("s-gp").innerHTML = `
