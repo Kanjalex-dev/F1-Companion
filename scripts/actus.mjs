@@ -6,10 +6,13 @@
 
 import { writeFileSync, readFileSync, existsSync } from "node:fs";
 
+/* Le flux Sky 12040 est « SkySports | News », pas un flux F1 : il
+   remonte du football. On ne garde donc que les articles dont le lien
+   passe par la rubrique F1. Les deux autres flux sont déjà cadrés. */
 const FEEDS = [
   { src: "Motorsport.com", url: "https://www.motorsport.com/rss/f1/news/" },
   { src: "Autosport",      url: "https://www.autosport.com/rss/f1/news/" },
-  { src: "Sky Sports F1",  url: "https://www.skysports.com/rss/12040" }
+  { src: "Sky Sports F1",  url: "https://www.skysports.com/rss/12040", only: /\/f1\// }
 ];
 
 const MAX = 30;
@@ -48,6 +51,7 @@ async function pull(feed) {
       const date = field(b, "pubDate") || field(b, "published") || field(b, "dc:date");
       const d = date ? new Date(date) : null;
       if (!title || !link || !d || isNaN(d)) return null;
+      if (feed.only && !feed.only.test(link)) return null;
       return { t: title, u: clean(link), d: d.toISOString(), s: feed.src };
     }).filter(Boolean);
   } finally { clearTimeout(t); }

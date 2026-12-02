@@ -1,3 +1,10 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<!-- Sans ce viewport, iOS compose la page sur 980 px et la réduit :
+     toute la mise au point sur 390 px tombe. Et sans viewport-fit,
+     env(safe-area-inset-bottom) vaut zéro sous la barre d'accueil. -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>F1 Companion</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Saira:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 
@@ -25,6 +32,7 @@
   --mono:    "JetBrains Mono", ui-monospace, "SF Mono", monospace;
 
   --tabbar: 62px;
+  --floor: 9.5px;
 }
 
 * { box-sizing: border-box; }
@@ -60,8 +68,6 @@ a { color: inherit; text-decoration: none; }
   display: flex; align-items: baseline; justify-content: space-between;
   gap: 12px; padding: 18px 0 14px;
 }
-.wordmark { font-family: var(--display); font-weight: 800; font-size: 25px; letter-spacing: -.02em; line-height: 1; }
-.wordmark span { color: var(--red); }
 .zone { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted); }
 
 .screen { display: none; }
@@ -82,10 +88,13 @@ a { color: inherit; text-decoration: none; }
   color: var(--muted); font-size: 10px; font-weight: 600;
   letter-spacing: .03em; text-transform: uppercase; transition: color .15s;
 }
+.tabbar button { position: relative; }
 .tabbar button[aria-selected="true"] { color: var(--text); }
-.tabbar button[aria-selected="true"] .glyph { color: var(--red); }
+.tabbar button[aria-selected="true"]::before {
+  content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 26px; height: 2px; background: var(--red);
+}
 .tabbar svg { width: 21px; height: 21px; display: block; }
-.tabbar button[aria-selected="true"] svg { color: var(--red); }
 
 /* ---------- Barre d'action « Regarder » ----------
    Persistante dès qu'une séance est en cours ou imminente : c'est le
@@ -120,44 +129,25 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
 }
 
+.hero .ghost { font-size: 132px; right: -10px; top: -24px; }
 .hero {
   position: relative; overflow: hidden;
-  background: radial-gradient(120% 100% at 100% 0%, rgba(225,6,0,.20), transparent 62%), var(--surface-2);
-  border: 1px solid var(--line); border-radius: 16px; padding: 18px;
-  display: flex; flex-direction: column; gap: 14px;
+  background: var(--surface);
+  border-radius: 16px; padding: 12px 15px 14px 18px;
+  display: flex; flex-direction: column; gap: 10px;
 }
-.hero::before { content:""; position:absolute; inset:0 auto 0 0; width:4px;
-  background:repeating-linear-gradient(180deg, var(--red) 0 14px, #F2F2F5 14px 28px); }
-.hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.hero-flag { font-size: 30px; line-height: 1; }
-
-.session-name {
-  font-family: var(--display); font-weight: 800; font-size: 38px;
-  line-height: .96; letter-spacing: -.01em; text-wrap: balance; margin: 0;
-}
-.gp-name { font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 5px; }
 
 /* ---------- En-tete contextuel « mur des stands » ----------
    Le bandeau de marque ne disait rien : il repetait le nom de l'app que
    l'on vient d'ouvrir. Il porte desormais la manche en cours. */
 .pit-top { display: flex; align-items: center; gap: 10px; padding: 16px 0 0; }
-.pit-rd  { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; color: var(--muted); }
-.pit-rd em { font-style: normal; color: var(--warn); }
-.pit-gp  { font-family: var(--display); font-weight: 800; font-size: 17px; letter-spacing: .01em; line-height: 1.05; }
-.pit-flag{ font-size: 19px; line-height: 1; flex: none; }
-.pit-gear{
-  margin-left: auto; flex: none; width: 40px; height: 40px;
-  display: grid; place-items: center; border-radius: 50%;
-  background: var(--surface); color: var(--muted);
-}
-.pit-gear:hover { color: var(--text); }
 
 /* ---------- Rail de week-end ----------
    Cinq segments, un par seance : ou l'on en est, et un raccourci vers
    chacune. C'est ce qui remplace le scroll pour changer de seance. */
-.rail { display: flex; gap: 4px; margin-top: 12px; }
+.rail { display: flex; gap: 4px; padding: 4px 0; }
 .rail button {
-  flex: 1; min-width: 0; padding: 7px 2px 6px; border-radius: 7px; text-align: center;
+  flex: 1; min-width: 0; height: 44px; padding: 0 2px; border-radius: 7px; text-align: center;
   background: var(--surface); border: 1px solid var(--line); transition: border-color .15s, background .15s;
 }
 .rail .rk { display: block; font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: .06em; color: var(--muted); line-height: 1; }
@@ -176,45 +166,18 @@ a { color: inherit; text-decoration: none; }
 .chrono .sep { font-size: 27px; color: var(--muted); padding: 0 3px; transform: translateY(-1px); }
 .chrono .u   { font-family: var(--body); font-size: 9.5px; font-weight: 600; letter-spacing: .09em; color: var(--muted); padding-left: 2px; transform: translateY(-6px); }
 
-.hrs { display: flex; gap: 8px; }
-.hr  { flex: 1; min-width: 0; background: rgba(0,0,0,.3); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; }
-.hr .lbl { font-size: 9.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
-.hr .val { font-family: var(--mono); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
-
 /* ---------- Liste a plat ----------
    La liste des seances etait une carte dans une carte : quatre niveaux
    de fond empiles, la charte en autorise trois. */
 .sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .seccount { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
-.flat { display: flex; flex-direction: column; }
-.frow { display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 2px; min-height: 44px; text-align: left; transition: background .13s; border-radius: 8px; }
-.frow + .frow { border-top: 1px solid rgba(43,43,58,.75); }
-.frow:hover { background: rgba(255,255,255,.03); }
-.ftag { font-family: var(--display); font-weight: 700; font-size: 12.5px; letter-spacing: .05em; width: 60px; flex: none; color: var(--muted); }
-.frow.key .ftag { color: var(--text); }
-.fday { font-size: 12px; color: var(--muted); }
-.ftime { margin-left: auto; font-family: var(--mono); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.fsrc { flex: none; font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; width: 56px; text-align: right; color: var(--live); }
-.fsrc.pay { color: var(--warn); }
-.fsrc.none { color: var(--muted); }
-.frow.past { opacity: .45; }
 
-.champrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 2px; text-align: left; }
-.cpos { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--red); width: 22px; flex: none; }
-
+/* Horaires de la feuille de séance : deux colonnes, la valeur en
+   chasse fixe pour que les heures s'alignent d'une ligne à l'autre. */
 .times { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .times div { display: flex; justify-content: space-between; gap: 12px; }
 .times span:first-child { color: var(--muted); }
 .times b { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
-
-.cta {
-  display: flex; align-items: center; justify-content: space-between; width: 100%;
-  background: var(--red); color: #fff;
-  font-family: var(--display); font-weight: 700; font-size: 16px;
-  letter-spacing: .04em; text-transform: uppercase;
-  padding: 12px 15px; border-radius: 10px; transition: background .15s;
-}
-.cta:hover { background: #c60500; }
 
 /* ---------- Pastilles ---------- */
 
@@ -226,7 +189,7 @@ a { color: inherit; text-decoration: none; }
 .pill.live  { color: var(--live); background: rgba(0,210,106,.13); }
 .pill.free  { color: var(--live); background: rgba(0,210,106,.13); }
 .pill.warn  { color: var(--warn); background: rgba(255,176,32,.13); }
-.pill.lang  { color: #fff;        background: var(--red); }
+.pill.lang  { color: var(--muted); background: none; box-shadow: inset 0 0 0 1px var(--line); }
 .pill.quiet { color: var(--muted); background: rgba(148,148,166,.15); }
 .pill.owned { color: var(--live); background: rgba(0,210,106,.13); }
 
@@ -247,16 +210,14 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- Segmenté ---------- */
 
-.seg {
-  display: flex; gap: 3px; background: var(--surface);
-  border: 1px solid var(--line); border-radius: 10px; padding: 3px;
-}
+.seg { display: flex; padding: 4px 0; }
 .seg button {
-  flex: 1; padding: 7px 4px; min-height: 40px; border-radius: 7px;
-  font-size: 12.5px; font-weight: 600; color: var(--muted);
-  transition: background .15s, color .15s;
+  flex: 1; height: 40px; min-height: 40px; color: var(--muted);
+  font-family: var(--display); font-weight: 700; font-size: 12.5px;
+  letter-spacing: .12em; text-transform: uppercase;
+  border-bottom: 2px solid var(--line); transition: color .15s, border-color .15s;
 }
-.seg button[aria-pressed="true"] { background: var(--red); color: #fff; }
+.seg button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--red); }
 .segnum {
   display: inline-block; margin-left: 4px;
   font-family: var(--mono); font-size: 10.5px; font-weight: 500; opacity: .7;
@@ -297,38 +258,6 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- Manches ---------- */
 
-.round { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; }
-.round.next { border-color: var(--red-dim); background: var(--surface-2); }
-.round.done .round-head { opacity: .52; }
-
-.round-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; text-align: left; }
-.round-flag { font-size: 26px; line-height: 1; }
-.round-id { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: .06em; }
-.round-title { font-family: var(--display); font-weight: 700; font-size: 18px; line-height: 1.1; }
-.round-sub { font-size: 11.5px; color: var(--muted); }
-.round-when {
-  margin-left: auto; text-align: right; font-family: var(--mono);
-  font-size: 11.5px; font-weight: 500; color: var(--muted); white-space: nowrap;
-}
-.chev { color: var(--muted); font-size: 12px; transition: transform .2s; }
-.round[open-state="1"] .chev { transform: rotate(90deg); }
-
-.sessions { border-top: 1px solid var(--line); padding: 4px 6px 6px; }
-
-.srow {
-  display: flex; align-items: center; gap: 11px; width: 100%;
-  padding: 10px 8px; text-align: left; border-radius: 9px; transition: background .13s;
-}
-.srow:hover { background: rgba(255,255,255,.035); }
-.srow + .srow { border-top: 1px solid rgba(43,43,58,.6); }
-.srow-tag {
-  font-family: var(--display); font-weight: 700; font-size: 12px;
-  letter-spacing: .05em; width: 62px; flex: none; color: var(--muted);
-}
-.srow.key .srow-tag { color: var(--text); }
-.srow-day { font-size: 12px; color: var(--muted); }
-.srow-time { margin-left: auto; font-family: var(--mono); font-size: 13.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.srow.past { opacity: .45; }
 
 /* ---------- Feuille de séance ---------- */
 
@@ -364,8 +293,8 @@ a { color: inherit; text-decoration: none; }
 
 .src { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .src.owned { border-color: rgba(0,210,106,.35); }
-.src.pref  { border-color: rgba(225,6,0,.4); }
-.src.pinned { border-color: var(--red); background: var(--surface-2); }
+.src.pref  { border-color: #43435A; }
+.src.pinned { border-color: #4A4A62; background: var(--surface-2); }
 
 .src-main { display: flex; align-items: center; gap: 11px; width: 100%; padding: 12px 14px; text-align: left; }
 .src-id { min-width: 0; }
@@ -387,8 +316,8 @@ a { color: inherit; text-decoration: none; }
   font-size: 13px; font-weight: 600;
   border: 1px solid var(--line); background: var(--surface-2);
 }
-.src-actions .go { background: var(--red); border-color: var(--red); color: #fff; }
-.src-actions .go:hover { background: #c60500; }
+.src-actions .go { background: var(--surface-2); border-color: #4A4A62; color: var(--text); font-weight: 700; }
+.src-actions .go:hover { background: #262634; }
 
 .urlbox {
   margin-top: 12px; padding: 11px 12px;
@@ -419,7 +348,7 @@ a { color: inherit; text-decoration: none; }
   font-family: var(--mono); font-size: 13px; font-weight: 700;
   color: var(--muted); font-variant-numeric: tabular-nums; text-align: right;
 }
-.rank-row.lead .rank-pos { color: var(--red); }
+.rank-row.lead .rank-pos { color: var(--text); }
 .rank-who { min-width: 0; }
 .rank-name { font-family: var(--display); font-weight: 700; font-size: 16px; line-height: 1.15; }
 .rank-team { font-size: 11.5px; color: var(--muted); }
@@ -431,17 +360,9 @@ a { color: inherit; text-decoration: none; }
 
 /* Barre de magnitude : extrémité arrondie, ancrée à la ligne de base,
    2px de fond entre la barre et la piste. */
-.track { grid-column: 2 / 4; height: 4px; background: rgba(148,148,166,.16); border-radius: 2px; margin-top: 2px; }
-.track > span { display: block; height: 100%; background: var(--red); border-radius: 2px; }
-.rank-row:not(.lead) .track > span { background: #7A3B38; }
-
-.podium { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
-.podium + .podium { border-top: 1px solid rgba(43,43,58,.7); }
-.podium-rd { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--muted); width: 26px; flex: none; }
-.podium-gp { font-size: 13px; min-width: 0; }
-.podium-win { margin-left: auto; text-align: right; }
-.podium-drv { font-family: var(--display); font-weight: 700; font-size: 15px; }
-.podium-meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.track { grid-column: 2 / 4; height: 4px; background: rgba(148,148,166,.12); border-radius: 2px; margin-top: 2px; }
+.track > span { display: block; height: 100%; background: #3E3E52; border-radius: 0 2px 2px 0; }
+.rank-row.lead .track > span { background: #6E6E86; }
 
 /* ---------- Réglages ---------- */
 
@@ -452,7 +373,7 @@ select {
   border: 1px solid var(--line); border-radius: 10px;
   padding: 11px 12px; font: inherit; font-size: 15px; appearance: none;
 }
-select.compact { padding: 8px 10px; font-size: 13px; }
+select.compact { padding: 8px 10px; font-size: 13px; min-height: 40px; }
 
 .checks { display: flex; flex-direction: column; gap: 2px; }
 .check { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; border-radius: 10px; text-align: left; font-size: 14.5px; }
@@ -486,7 +407,6 @@ select.compact { padding: 8px 10px; font-size: 13px; }
 .stack-s { display: flex; flex-direction: column; gap: 8px; }
 .stack-l { display: flex; flex-direction: column; gap: 22px; }
 .sec     { display: flex; flex-direction: column; gap: 10px; }
-.empty   { text-align: center; padding: 46px 20px; color: var(--muted); font-size: 13.5px; }
 .grouphead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .groupcount { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 
@@ -557,7 +477,7 @@ select.compact { padding: 8px 10px; font-size: 13px; }
 .sect th:first-child { text-align: left; }
 .sect td { padding: 8px 0; border-top: 1px solid rgba(43,43,58,.7); text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .sect td:first-child { text-align: left; font-family: var(--display); font-weight: 700; font-size: 14px; }
-.sect td.best { color: var(--live); }
+.sect td.best { color: var(--text); font-weight: 700; }
 
 .loading { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13px; }
 
@@ -572,28 +492,339 @@ select.compact { padding: 8px 10px; font-size: 13px; }
 .syncwrap { display: flex; align-items: center; gap: 6px; }
 .syncwrap .lbl { font-family: var(--mono); font-size: 10px; color: var(--muted); }
 
+/* ==================================================================
+   « LE MUR DES STANDS » — composants de la direction artistique.
+
+   Tout ce qui est donnée vit sur des filets de 1 px, à plat. La carte
+   est réservée à l'objet « maintenant » : la séance qui vient, le
+   champion, le duel ouvert. Un seul chiffre-monument par écran, un
+   seul aplat rouge par écran.
+   ================================================================== */
+
+/* En-tete : titre d'onglet et sous-titre contextuel. Le bandeau de
+   marque repetait le nom de l'app que l'on vient d'ouvrir. */
+.ab { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 0 8px; }
+.ab-t { font-family: var(--display); font-weight: 800; font-size: 19px; letter-spacing: .17em; text-transform: uppercase; line-height: 1; min-width: 0; }
+.ab-t small { display: block; font-family: var(--mono); font-weight: 500; font-size: var(--floor); letter-spacing: .1em; color: var(--muted); margin-top: 3px; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ab-r { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+.ab-r .sync-l { font-family: var(--mono); font-size: var(--floor); letter-spacing: .04em; color: var(--muted); }
+.iconbtn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; color: var(--muted); border-radius: 50%; background: var(--surface); }
+.iconbtn:hover { color: var(--text); }
+
+/* La regle de temps : signature de feuille de chronometrage sous
+   chaque en-tete. Quatre pixels, aucun contenu. */
+.rule { height: 5px; margin-bottom: 4px;
+  background:
+   linear-gradient(90deg, var(--line) 0 100%) bottom/100% 1px no-repeat,
+   repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 12px) bottom/100% 4px no-repeat; }
+
+/* Etiquette de rubrique : le filet prolonge le titre jusqu'au bord. */
+.lbl { font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: .19em;
+  text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 9px;
+  min-height: 18px; margin: 14px 0 5px; }
+.lbl::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.lbl b { color: var(--text); font-weight: 700; }
+.lbl .n { font-family: var(--mono); font-weight: 500; font-size: var(--floor); color: var(--muted); letter-spacing: .04em; flex: none; }
+
+/* Le vibreur : seul ornement de l'app, sens unique — l'objet en cours. */
+.kerb { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; pointer-events: none;
+  background: repeating-linear-gradient(180deg, var(--red) 0 8px, var(--text) 8px 16px); }
+
+/* Le numero de voiture en fantome : tout le decor, en texte, sans un
+   octet de reseau. */
+.ghost { position: absolute; right: -14px; top: -28px; font-family: var(--display); font-weight: 800;
+  font-size: 170px; line-height: 1; color: rgba(242,242,245,.042); letter-spacing: -.05em;
+  pointer-events: none; user-select: none; white-space: nowrap; }
+
+/* Le chiffre-monument : un titre qui se trouve etre un nombre. */
+.mon { font-family: var(--display); font-weight: 800; letter-spacing: -.02em; line-height: .82; font-variant-numeric: lining-nums; }
+
+/* Pastilles de vue (quatre natures d'objet). Deux vues exclusives d'un
+   meme objet se soulignent (.seg) ; quatre natures se mettent en
+   pastilles. */
+.chipnav { display: flex; gap: 6px; padding: 4px 0; overflow-x: auto; scrollbar-width: none; }
+.chipnav::-webkit-scrollbar { display: none; }
+.chipnav button { height: 40px; min-width: 40px; padding: 0 12px; flex: none; border-radius: 7px;
+  color: var(--muted); background: var(--surface); border: 1px solid var(--line);
+  font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.chipnav button[aria-pressed="true"] { color: var(--text); background: #20202C; border-color: #43435A; }
+
+/* Verdict compact : la qualite de l'offre, jamais portee par un bouton. */
+.vchip { display: inline-flex; align-items: center; gap: 7px; min-height: 26px; padding: 3px 9px;
+  border-radius: 5px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
+.vchip i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.vchip.v-ok, .vchip.v-free { background: rgba(0,210,106,.12); color: var(--live); box-shadow: inset 0 0 0 1px rgba(0,210,106,.26); }
+.vchip.v-pay { background: rgba(255,176,32,.11); color: var(--warn); box-shadow: inset 0 0 0 1px rgba(255,176,32,.26); }
+.vchip.v-none { background: rgba(148,148,166,.1); color: var(--muted); box-shadow: inset 0 0 0 1px rgba(148,148,166,.22); }
+
+/* Ligne de donnee a plat : l'unite de base de l'app. */
+.dlist { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.drow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 2px 0;
+  border-bottom: 1px solid var(--line); text-align: left; }
+.drow .d { font-family: var(--mono); font-size: 10.5px; color: var(--muted); width: 64px; flex: none;
+  font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.drow .nm { font-family: var(--display); font-weight: 700; font-size: 14.5px; letter-spacing: .055em;
+  text-transform: uppercase; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drow .h { font-family: var(--mono); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; flex: none; }
+.drow.done .nm, .drow.done .h { color: var(--muted); }
+.drow.now { position: relative; }
+.drow.now::before { content: ""; position: absolute; left: -12px; top: 2px; bottom: 2px; width: 4px; border-radius: 2px;
+  background: repeating-linear-gradient(180deg, var(--red) 0 6px, var(--text) 6px 12px); }
+
+/* La une : le seul objet « carte » de l'onglet Paddock. */
+.une { display: block; position: relative; background: var(--surface); border-radius: 16px; overflow: hidden;
+  padding: 13px 15px 13px 18px; margin-top: 2px; }
+.une .ghost { right: -8px; top: -30px; font-size: 150px; }
+.une-k { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: var(--floor);
+  letter-spacing: .14em; color: var(--text); font-weight: 700; position: relative; }
+.une-k i { width: 5px; height: 5px; background: var(--red); border-radius: 1px; flex: none; }
+.une-t { display: block; font-family: var(--display); font-weight: 800; font-size: 28px; line-height: .98;
+  letter-spacing: -.004em; margin: 7px 0 8px; text-transform: uppercase; position: relative; }
+.une-s { display: block; font-family: var(--mono); font-size: var(--floor); letter-spacing: .09em; color: var(--muted); position: relative; }
+
+/* Le fil : un titre d'article se lit, il ne se scande pas — donc Saira
+   et non condense. */
+.nlist { border-top: 1px solid var(--line); }
+.nrow { display: block; padding: 10px 0 9px; border-bottom: 1px solid var(--line); min-height: 44px; }
+.nrow .nt { display: block; font-size: 14px; font-weight: 600; line-height: 1.24; letter-spacing: -.002em; }
+.nrow .nsrc { display: block; font-family: var(--mono); font-size: var(--floor); letter-spacing: .07em;
+  color: var(--muted); text-transform: uppercase; margin-top: 3px; }
+
+/* Bandeau de duel : deux noms, un ecart, une barre. */
+.dteaser { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: auto 6px; gap: 7px 10px;
+  width: 100%; background: var(--surface); border-radius: 12px; padding: 11px 13px 10px; text-align: left; }
+.dteaser + .dteaser { margin-top: 6px; }
+.dt-l, .dt-r { display: block; min-width: 0; }
+.dt-r { text-align: right; }
+.dt-l b, .dt-r b { display: block; font-family: var(--display); font-weight: 700; font-size: 14.5px;
+  letter-spacing: .055em; text-transform: uppercase; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-r b { color: var(--muted); }
+.dt-l s, .dt-r s { text-decoration: none; display: block; font-family: var(--mono); font-size: var(--floor);
+  color: var(--muted); letter-spacing: .04em; margin-top: 2px; }
+.dt-c { text-align: center; flex: none; }
+.dt-c b { display: block; font-family: var(--mono); font-weight: 700; font-size: 20px; line-height: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.dt-c s { text-decoration: none; display: block; font-family: var(--mono); font-size: var(--floor); color: var(--muted); letter-spacing: .08em; margin-top: 3px; }
+.dt-bar { grid-column: 1/-1; display: flex; gap: 2px; height: 6px; align-items: stretch; }
+.dt-bar i { background: var(--text); border-radius: 3px 0 0 3px; }
+.dt-bar u { background: #4A4A60; border-radius: 0 3px 3px 0; }
+
+/* Filet des ecuries : rang, nom, total, magnitude calee sur le filet. */
+.tlist { border-top: 1px solid var(--line); }
+.trow { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 10px; width: 100%;
+  min-height: 44px; border-bottom: 1px solid var(--line); position: relative; text-align: left; }
+.trow .tp { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.trow .tn { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .075em; text-transform: uppercase; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trow .tn s { text-decoration: none; display: block; font-family: var(--mono); font-size: var(--floor); color: var(--muted); letter-spacing: .06em; text-transform: none; margin-top: 1px; }
+.trow .tv { font-family: var(--mono); font-weight: 700; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.trow > i { position: absolute; left: 30px; bottom: 0; height: 4px; background: #3E3E52; border-radius: 0 2px 2px 0; }
+.trow:first-child > i { background: #6E6E86; }
+
+/* Classement : la premiere ligne est deja le sujet, il suffit de la
+   dire fort. Elle deborde la gouttiere a gauche pour toucher le bord. */
+.rlist { border-top: 1px solid var(--line); }
+.r2 { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 52px; padding: 5px 0;
+  border-bottom: 1px solid var(--line); position: relative; text-align: left; }
+.r2 .p { font-family: var(--mono); font-weight: 700; font-size: 15px; color: var(--muted); width: 22px; flex: none;
+  font-variant-numeric: tabular-nums; text-align: right; }
+.r2 .who { flex: 1; min-width: 0; }
+.r2 .who u { text-decoration: none; display: block; font-family: var(--display); font-weight: 700; font-size: 17px;
+  letter-spacing: .05em; text-transform: uppercase; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r2 .who s { text-decoration: none; display: block; font-size: 10.5px; color: var(--muted); letter-spacing: .09em;
+  text-transform: uppercase; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r2 .pts { text-align: right; flex: none; }
+.r2 .pts u { text-decoration: none; display: block; font-family: var(--mono); font-weight: 700; font-size: 16px;
+  font-variant-numeric: tabular-nums; line-height: 1; }
+.r2 .pts s { text-decoration: none; display: block; font-family: var(--mono); font-size: var(--floor); color: var(--muted);
+  font-variant-numeric: tabular-nums; margin-top: 3px; }
+.r2 .chev { color: var(--muted); font-size: 13px; flex: none; }
+.mag { position: absolute; left: 33px; right: 0; bottom: 0; height: 4px; }
+.mag i { display: block; height: 4px; background: #3E3E52; border-radius: 0 2px 2px 0; }
+.r2.p1 { min-height: 82px; align-items: flex-end; padding: 0 15px 13px 18px; background: var(--surface);
+  border-radius: 0 12px 12px 0; overflow: hidden; margin-left: -16px; width: calc(100% + 16px);
+  border-bottom: 0; margin-bottom: 1px; }
+.r2.p1 .ghost { right: -24px; top: -36px; font-size: 128px; }
+.p1-b { flex: 1; min-width: 0; position: relative; }
+.p1-n { display: block; font-family: var(--display); font-weight: 800; font-size: 28px; line-height: .95;
+  letter-spacing: -.01em; text-transform: uppercase; margin-top: 6px; }
+.p1-n s { text-decoration: none; display: block; font-family: var(--mono); font-weight: 500; font-size: var(--floor);
+  letter-spacing: .08em; color: var(--muted); margin-top: 5px; }
+.p1-p { display: flex; align-items: baseline; gap: 5px; position: relative; flex: none; }
+.p1-p b { font-size: 40px; letter-spacing: -.035em; }
+.p1-p s { text-decoration: none; font-family: var(--mono); font-size: var(--floor); color: var(--muted); letter-spacing: .09em; }
+.r2.p1 .mag { left: 0; right: 0; }
+.r2.p1 .mag i { background: #6E6E86; border-radius: 0; }
+
+/* TV — bandeau de contexte, favoris, accordeon par pays. */
+.vstrip { display: flex; align-items: center; gap: 10px; min-height: 52px; background: var(--surface);
+  border-radius: 11px; padding: 6px 10px 6px 13px; margin-top: 4px; }
+.vstrip .vs-t { flex: 1; font-size: 12.5px; font-weight: 600; line-height: 1.25; min-width: 0; }
+.vstrip .vs-t s { text-decoration: none; display: block; font-family: var(--mono); font-size: var(--floor);
+  color: var(--muted); letter-spacing: .05em; font-weight: 400; margin-top: 2px; }
+.chlist { border-top: 1px solid var(--line); }
+.ch { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.ch-i { font-family: var(--mono); font-size: 11px; color: #6E6E82; width: 12px; height: 26px; flex: none; position: relative;
+  display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.ch.reco .ch-i::before { content: ""; position: absolute; left: 4px; top: -2px; bottom: -2px; width: 4px; border-radius: 2px;
+  background: repeating-linear-gradient(180deg, var(--red) 0 6px, var(--text) 6px 12px); }
+.ch-b { flex: 1; min-width: 0; }
+.ch-b u { text-decoration: none; display: block; font-family: var(--display); font-weight: 700; font-size: 17px;
+  letter-spacing: .06em; text-transform: uppercase; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-b s { text-decoration: none; display: block; font-family: var(--mono); font-size: var(--floor); color: var(--muted);
+  letter-spacing: .06em; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-go { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 9px;
+  background: var(--red); color: #fff; }
+.ch-go.sm { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.grp { display: grid; grid-template-columns: 26px 1fr auto 18px; align-items: center; gap: 9px; width: 100%;
+  min-height: 48px; border-bottom: 1px solid var(--line); text-align: left; }
+.grp .gc { font-family: var(--mono); font-size: var(--floor); color: #6E6E82; letter-spacing: .08em;
+  border: 1px solid var(--line); border-radius: 3px; text-align: center; line-height: 16px; height: 18px; }
+.grp .gn { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .075em; text-transform: uppercase;
+  min-width: 0; overflow: hidden; }
+.grp .gn, .grp .gn > s { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grp .gn > s { font-family: var(--mono); font-weight: 500; font-size: var(--floor); letter-spacing: .05em;
+  color: var(--muted); text-transform: none; margin-top: 2px; }
+.grp { padding: 5px 0; }
+.grp .gs { font-family: var(--mono); font-size: var(--floor); color: var(--muted); letter-spacing: .05em; white-space: nowrap; }
+.grp .gx { color: var(--muted); display: grid; place-items: center; }
+.glist { padding-left: 35px; }
+.sch { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.sch .sn { flex: 1; font-size: 13.5px; font-weight: 500; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Bilan de saison — l'onglet change d'etat, pas de place. */
+.champ { position: relative; background: var(--surface); border-radius: 16px; padding: 13px 15px 13px 18px;
+  overflow: hidden; margin-top: 2px; }
+.champ .ghost { right: -6px; top: -46px; font-size: 190px; }
+.ch-n { font-family: var(--display); font-weight: 800; font-size: 42px; line-height: .9; letter-spacing: -.018em;
+  text-transform: uppercase; margin: 8px 0 8px; position: relative; }
+.ch-m { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; position: relative; }
+.ch-m b { font-size: 30px; letter-spacing: -.03em; }
+.ch-m s { text-decoration: none; font-family: var(--mono); font-size: var(--floor); color: var(--muted);
+  letter-spacing: .09em; margin-right: 9px; }
+.ch-s { display: block; font-family: var(--mono); font-size: var(--floor); letter-spacing: .075em; color: var(--muted);
+  margin-top: 10px; position: relative; line-height: 1.5; }
+
+/* La carte de la saison : une grille, pas une frise — 24 manches en
+   ligne donneraient 15 px par case, sous la cible tactile. */
+.map { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.map > * { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50px;
+  border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: transparent; padding: 2px 0; }
+.map .mn { font-family: var(--mono); font-size: var(--floor); letter-spacing: .04em; color: #6E6E82; }
+.map .mw { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .055em; line-height: 1.1; }
+.map .mr { font-family: var(--mono); font-size: var(--floor); letter-spacing: .06em; color: #6E6E82; }
+.map .me { background: #20202C; border-color: #4A4A62; color: var(--text); }
+.map .me .mn, .map .me .mr { color: var(--muted); }
+.map .pend { border-style: dashed; opacity: .55; }
+.mapk { font-family: var(--mono); font-size: var(--floor); color: #6E6E82; letter-spacing: .06em; margin-top: 7px; }
+
+/* Fiche pilote — le numero de voiture tient le decor. */
+.fp { position: relative; background: var(--surface); border-radius: 16px; padding: 12px 15px 14px 18px;
+  overflow: hidden; margin-top: 2px; min-height: 146px; }
+.fp-no { position: absolute; right: -16px; top: -40px; font-family: var(--display); font-weight: 800;
+  font-size: 210px; line-height: 1; color: rgba(242,242,245,.055); letter-spacing: -.07em;
+  pointer-events: none; user-select: none; }
+.fp-n { font-family: var(--display); font-weight: 800; font-size: 38px; line-height: .9; letter-spacing: -.015em;
+  text-transform: uppercase; margin: 8px 0 8px; position: relative; }
+.fp-t { font-family: var(--mono); font-size: var(--floor); letter-spacing: .085em; color: var(--muted); position: relative; line-height: 1.5; }
+/* Une feuille de temps, pas un tableau de bord : quatre colonnes
+   separees par des filets, entre deux filets horizontaux. */
+.fp-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 14px;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.fp-stats div { padding: 9px 0 9px 10px; border-left: 1px solid var(--line); min-width: 0; }
+.fp-stats div:first-child { border-left: 0; padding-left: 0; }
+.fp-stats b { display: block; font-size: 26px; letter-spacing: -.025em; }
+.fp-stats s { text-decoration: none; display: block; font-family: var(--mono); font-size: var(--floor);
+  color: var(--muted); letter-spacing: .07em; margin-top: 4px; }
+
+/* Duel — le monument, la corde, le face a face. */
+.dh { position: relative; background: var(--surface); border-radius: 16px; padding: 12px 15px 13px 18px;
+  overflow: hidden; margin-top: 2px; }
+.dh-k { display: block; font-family: var(--mono); font-size: var(--floor); letter-spacing: .13em; color: var(--muted); font-weight: 500; }
+.dh-m { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 8px; }
+.dh-m b { font-size: 58px; letter-spacing: -.04em; }
+.dh-m s { text-decoration: none; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .1em; }
+.dh-w { font-family: var(--mono); font-size: var(--floor); letter-spacing: .055em; color: #C9C9D6; line-height: 1.5; }
+.tug { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; margin-top: 12px; }
+.tg-l b, .tg-r b { display: block; font-family: var(--display); font-weight: 700; font-size: 15px;
+  letter-spacing: .06em; text-transform: uppercase; line-height: 1.1; }
+.tg-r { text-align: right; } .tg-r b { color: var(--muted); }
+.tg-l s, .tg-r s { text-decoration: none; font-family: var(--mono); font-size: var(--floor); color: #6E6E82; letter-spacing: .06em; }
+.tg-bar { grid-column: 1/-1; display: flex; gap: 2px; height: 10px; align-items: stretch; position: relative; }
+.tg-bar i { background: var(--text); border-radius: 5px 0 0 5px; }
+.tg-bar u { background: #4A4A60; border-radius: 0 5px 5px 0; }
+.tg-bar em { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: #6E6E82; }
+.tg-n { font-family: var(--mono); font-size: var(--floor); color: var(--muted); letter-spacing: .07em; }
+.tg-n.r { text-align: right; }
+.h2h { display: flex; flex-direction: column; gap: 7px; }
+.h2h-r { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 10px; }
+.h2h-l { font-family: var(--mono); font-size: var(--floor); letter-spacing: .09em; color: var(--muted); }
+.h2h-b { display: flex; gap: 2px; height: 26px; align-items: stretch; }
+.h2h-b i, .h2h-b u { display: flex; align-items: center; padding: 0 7px; min-width: 0; }
+.h2h-b i { background: var(--text); border-radius: 4px 0 0 4px; }
+.h2h-b u { background: #4A4A60; border-radius: 0 4px 4px 0; }
+.h2h-b b { font-family: var(--mono); font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; }
+.h2h-b i b { color: #0A0A0E; }
+.h2h-b u b { color: var(--text); }
+
+/* Figures : l'identite se fait au clair / sombre, jamais a la teinte.
+   Le graphe entier est un bouton — 24 points de 15 px d'ecart ne sont
+   pas des cibles tactiles. */
+.figw { display: block; width: 100%; min-height: 40px; padding: 0; text-align: left; }
+.figw svg, .fig svg { display: block; width: 100%; height: auto; }
+.lgd { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 2px 0 4px; }
+.lgd span { font-family: var(--mono); font-size: var(--floor); color: var(--muted); letter-spacing: .04em; white-space: nowrap; }
+.lgd span b { color: var(--text); font-weight: 600; }
+.lgd i { display: inline-block; width: 14px; height: 2px; border-radius: 1px; margin-right: 6px; vertical-align: middle; }
+.fign { font-family: var(--mono); font-size: var(--floor); color: #6E6E82; letter-spacing: .06em; margin-top: 4px; line-height: 1.5; }
+
+/* <i>, <u> et <s> sont ici des conteneurs typés, pas de la sémantique
+   de texte : on neutralise leur style par défaut une fois pour toutes
+   plutôt que de l'annuler composant par composant. */
+i, u, s { font-style: normal; text-decoration: none; }
+
+/* En direct, il n'y a plus de compte a rebours : le conteneur vide
+   ne doit pas laisser sa gouttiere. */
+#gpchrono:empty { display: none; }
+
+/* Barre d'action arrimee : un hero en haut d'un ecran de 844 px n'est
+   pas atteignable au pouce. */
+.hact { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.hact .vchip { flex: 1; min-width: 0; min-height: 40px; }
+.hact .vchip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sqbtn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 9px;
+  color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* Etat vide honnete : ni erreur, ni faux contenu. */
+.void { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; margin-top: 10px; }
+.void b { display: block; font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .04em;
+  text-transform: uppercase; margin-bottom: 5px; }
+.void p { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+
 </style>
 
 <div class="app">
   <header class="topbar" id="topbar" style="display:block;padding:0"></header>
 
-  <section class="screen on" id="s-live"></section>
-  <section class="screen" id="s-cal"></section>
-  <section class="screen" id="s-stats"></section>
+  <section class="screen on" id="s-paddock"></section>
+  <section class="screen" id="s-gp"></section>
+  <section class="screen" id="s-tv"></section>
+  <section class="screen" id="s-rank"></section>
   <section class="screen" id="s-set"></section>
 </div>
 
 <div class="watchbar" id="watchbar"></div>
 
 <nav class="tabbar" role="tablist" aria-label="Navigation principale">
-  <button role="tab" aria-selected="true"  data-tab="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>En direct</button>
-  <button role="tab" aria-selected="false" data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="15.6" rx="2.4"/><path d="M3.4 10h17.2M8.2 3.4v3.2M15.8 3.4v3.2"/></svg>Calendrier</button>
-  <button role="tab" aria-selected="false" data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4.2 19.4V11m5.3 8.4V5.6m5.3 13.8v-6m5.3 6V8.4"/></svg>Classements</button>
-  <button role="tab" aria-selected="false" data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7.2h4.4M13.2 7.2H20M4 16.8h8.4M17.2 16.8H20"/><circle cx="10.8" cy="7.2" r="2.4"/><circle cx="14.8" cy="16.8" r="2.4"/></svg>Réglages</button>
+  <button role="tab" aria-selected="true"  data-tab="paddock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><path d="M7 9h6M7 12.5h10M7 16h8"/></svg>Paddock</button>
+  <button role="tab" aria-selected="false" data-tab="gp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 17.5H6a3.5 3.5 0 0 1 0-7h4.5a2.75 2.75 0 0 0 0-5.5H7"/><path d="M12.5 10.5H18a3.5 3.5 0 0 1 0 7h-5"/></svg>Grand Prix</button>
+  <button role="tab" aria-selected="false" data-tab="tv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="12.5" rx="2.2"/><path d="M8.5 20.5h7"/></svg>TV</button>
+  <button role="tab" aria-selected="false" data-tab="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V5.5M19 20v-9"/></svg>Classem.</button>
 </nav>
 
 <div class="sheet-bg" id="sheet-bg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Détail de la séance"></div>
+<div class="sheet-bg" id="pers-bg"></div>
+<div class="sheet full" id="pers" role="dialog" aria-modal="true" aria-label="Fiche"></div>
 <div class="sheet-bg" id="ana-bg"></div>
 <div class="sheet full" id="ana" role="dialog" aria-modal="true" aria-label="Analyse de la séance"></div>
 <div class="toast" id="toast"></div>
@@ -958,7 +1189,18 @@ function settingsLink() {
 const hashCfg = readHashSettings();
 
 const state = {
-  tab:       "live",
+  tab:       "paddock",
+  prevTab:   "paddock",
+  /* Vue du segmenté Paddock : quatre natures d'objet, pas quatre vues
+     d'un même objet — d'où les pastilles plutôt que le souligné. */
+  pv:        "actu",
+  rankView:  "drivers",
+  /* Pays déplié dans « secours en voyage ». */
+  openCc:    (hashCfg?.c ?? store.get("country", "all")) === "all" ? null : (hashCfg?.c ?? store.get("country", "all")),
+  /* Fiche pilote ou duel ouvert par-dessus l'onglet. */
+  pers:      null,
+  /* Tableau sous la figure dense : la figure est un bouton. */
+  dt:        false,
   country:   hashCfg?.c ?? store.get("country", "all"),
   lang:      hashCfg?.l ?? store.get("lang", "all"),
   subs:      hashCfg?.s ?? store.get("subs", []),
@@ -967,7 +1209,6 @@ const state = {
   customUrls: hashCfg?.u ?? store.get("customUrls", {}),
   editUrl:   null,
   lastSrc:   store.get("lastSrc", null),
-  statsView: "drivers",
   /* Vue des sources dans la fiche séance : tout / gratuit seulement / mes abos. */
   srcView:   store.get("srcView", "all"),
   /* Export calendrier : périmètre et délai d'alerte. */
@@ -1216,60 +1457,254 @@ function verdict(kind, roundNo) {
 }
 
 /* ==================================================================
-   RENDU — En direct
+   ACTUALITÉS — fil local servi à côté de la page
+
+   Le fichier est produit hors de l'app et peut manquer : pas de fil
+   n'est pas une erreur, c'est un état. On ne montre donc jamais de
+   message d'échec, seulement l'absence, dite franchement.
    ================================================================== */
 
-function renderTopbar() {
-  const el = $("topbar");
-  const now = new Date();
-  const cur = state.tab === "live" ? current(now) : null;
-  const gear = `<button class="pit-gear" style="margin-left:0" data-goto="set" aria-label="Réglages">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7.2h4.4M13.2 7.2H20M4 16.8h8.4M17.2 16.8H20"/><circle cx="10.8" cy="7.2" r="2.4"/><circle cx="14.8" cy="16.8" r="2.4"/></svg>
-    </button>`;
+const actus = { state: "pending", items: [], at: null };
 
-  if (!cur) {
-    el.innerHTML = `<div class="pit-top">
-        <div class="wordmark">F1&nbsp;<span>COMPANION</span></div>
-        <span class="syncdot s-${sync.state}" id="syncdot" style="margin-left:auto" aria-label="${esc(syncLabel())}" title="${esc(syncLabel())}"></span>
-        ${gear}
-      </div>`;
-    return;
+async function loadActus() {
+  try {
+    const r = await fetch("data/actus.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    const items = (j.items || [])
+      .filter(x => x && x.t && x.u)
+      .sort((a, b) => new Date(b.d || 0) - new Date(a.d || 0));
+    actus.items = items;
+    actus.at = j.at || null;
+    actus.state = items.length ? "ok" : "empty";
+  } catch (e) {
+    actus.state = "empty";
   }
-  const rd = cur.s.round;
-  const sprint = !!rd.s.sprint;
-  el.innerHTML = `
-    <div class="pit-top">
-      <span class="pit-flag">${flag(rd.cc)}</span>
-      <div style="min-width:0">
-        <div class="pit-rd">MANCHE ${rd.r}${sprint ? " · <em>SPRINT</em>" : ""}</div>
-        <div class="pit-gp">${esc(rd.city.toUpperCase())}</div>
-      </div>
-      <span class="syncdot s-${sync.state}" id="syncdot" style="margin-left:auto" aria-label="${esc(syncLabel())}" title="${esc(syncLabel())}"></span>
-      ${gear}
-    </div>
-    <div class="rail">${roundSessions(rd).map(x => railSeg(x, cur.s, now)).join("")}</div>`;
+  if (state.tab === "paddock") renderPaddock();
 }
 
-function railSeg(x, currentSession, now) {
-  const k = KINDS[x.kind];
-  const past = x.end < now;
-  const isNow = x === currentSession;
-  const cls = [isNow ? "now" : "", past && !isNow ? "done" : "", k.key ? "key" : ""].filter(Boolean).join(" ");
-  return `<button class="${cls}" data-open="${x.round.r}:${x.kind}" aria-label="${esc(k.long)}">
-      <span class="rk">${k.tag === "QUALIFS" ? "QUAL" : k.tag === "SPRINT" ? "SPR" : k.tag === "COURSE" ? "GP" : k.tag}</span>
-      <span class="rt">${hhmm(x.start)}</span>
-    </button>`;
+/* Date relative : au-delà de la veille, la date absolue porte plus
+   d'information que « il y a 9 jours ». */
+function relDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  const diff = Date.now() - d.getTime();
+  const mn = Math.round(diff / 60000);
+  if (mn < 1) return "à l'instant";
+  if (mn < 60) return `il y a ${mn} min`;
+  const h = Math.round(mn / 60);
+  if (h < 24) return `il y a ${h} h`;
+  if (h < 48) return "hier";
+  return fmt(d, { day: "numeric", month: "short" });
 }
 
-/* Jour en trois lettres : « ven. 9 oct. 08:30 » passait a la ligne et
-   deformait les deux boites. La date complete reste au calendrier. */
+/* ==================================================================
+   RÉSULTATS PAR PILOTE — Jolpica, à la demande
+
+   Le classement général ne dit pas où un pilote a fini manche par
+   manche : c'est le graphe de la fiche pilote et toute la matière du
+   duel. Un appel par pilote (23 lignes) plutôt que cinq pages de
+   résultats complets : on ne paie que ce qu'on regarde.
+   ================================================================== */
+
+const perf = { ids: null, idsP: null, cache: new Map(), pending: new Set() };
+
+/* L'identifiant d'un pilote chez Jolpica n'est pas son code à trois
+   lettres (« VER » vaut « max_verstappen »). On mémorise la promesse,
+   pas seulement son résultat : deux fiches demandées dans la même
+   milliseconde partageaient un drapeau « déjà tenté » et la seconde
+   repartait sans table. */
+function ensureDriverIds() {
+  if (perf.ids) return Promise.resolve(perf.ids);
+  if (!perf.idsP) perf.idsP = (async () => {
+    try {
+      const d = await jget(`${SEASON}/drivers/?format=json&limit=100`);
+      const m = new Map();
+      for (const x of d.DriverTable.Drivers) {
+        if (x.code) m.set(x.code, x.driverId);
+        m.set(x.familyName.toUpperCase(), x.driverId);
+      }
+      perf.ids = m;
+      store.set("drvIds." + SEASON, [...m]);
+    } catch (e) {
+      const c = store.get("drvIds." + SEASON, null);
+      if (c) perf.ids = new Map(c);
+      /* Une panne de réseau ne doit pas condamner la table pour la
+         durée de la session : on laisse une nouvelle tentative. */
+      perf.idsP = null;
+    }
+    return perf.ids;
+  })();
+  return perf.idsP;
+}
+
+/** Résultats d'un pilote, normalisés. `null` tant que rien n'est connu. */
+function perfOf(code) {
+  return perf.cache.get(code) || null;
+}
+
+async function loadPerf(code, then) {
+  if (perf.cache.has(code) || perf.pending.has(code)) return;
+  perf.pending.add(code);
+  const cached = store.get("perf." + SEASON + "." + code, null);
+  try {
+    const ids = await ensureDriverIds();
+    const drv = DRIVERS.find(d => d.code === code);
+    const id = (ids && (ids.get(code) || ids.get((drv ? drv.last : "").toUpperCase()))) || null;
+    if (!id) throw new Error("pilote inconnu de l'API");
+    const d = await jget(`${SEASON}/drivers/${encodeURIComponent(id)}/results/?format=json&limit=100`);
+    const rows = (d.RaceTable.Races || []).map(r => {
+      const x = r.Results[0];
+      return { r: Number(r.round), pos: Number(x.position), grid: Number(x.grid) || null,
+               pts: Number(x.points) || 0, status: x.status,
+               out: !/^(Finished|\+\d)/.test(x.status) };
+    }).sort((a, b) => a.r - b.r);
+    perf.cache.set(code, rows);
+    store.set("perf." + SEASON + "." + code, rows);
+  } catch (e) {
+    /* Hors ligne : la dernière lecture vaut mieux qu'une figure vide. */
+    perf.cache.set(code, cached || []);
+  }
+  perf.pending.delete(code);
+  if (then) then();
+}
+
+/* ==================================================================
+   FIGURES — deux pas du même gris, jamais deux teintes
+
+   L'identité dans les graphiques se fait au clair / sombre. Écart
+   perceptuel mesuré ΔE 32,3 en vision normale, 32,2 en protanopie.
+   ================================================================== */
+
+const INK = "#F2F2F5", INK2 = "#8A8A9E", GRID = "#2B2B3A", FAINT = "#6E6E82";
+const svgTx = (x, y, t, o) => `<text x="${x}" y="${y}" fill="${(o && o.fill) || FAINT}" font-family="JetBrains Mono,monospace" font-size="9.5"${o && o.anchor ? ` text-anchor="${o.anchor}"` : ""}>${esc(t)}</text>`;
+
+/** Place à l'arrivée, manche par manche. P1 en haut : la ligne du haut
+    EST la ligne des victoires, les points pleins s'y comptent d'un
+    coup d'œil. Une hauteur de barre par classement faisait un
+    code-barres — 9 px entre P1 et P4. */
+function finishChart(rows, code) {
+  if (!rows.length) return "";
+  const W = 358, H = 104, PL = 24, PT = 12, PB = 20;
+  const maxPos = Math.max(10, ...rows.filter(r => !r.out).map(r => r.pos));
+  const y = p => PT + (p - 1) / Math.max(1, maxPos - 1) * (H - PT - PB - 14);
+  const yOut = H - PB + 2;
+  const left = PL + 10, right = W - 8;
+  const x = i => rows.length > 1 ? left + i * (right - left) / (rows.length - 1) : (left + right) / 2;
+  const lines = [1, 5, 10, maxPos > 14 ? 15 : null, maxPos > 18 ? 20 : null].filter(p => p && p <= maxPos);
+  const wins = rows.filter(r => r.pos === 1).length;
+  const outs = rows.filter(r => r.out).length;
+  const firstGP = ROUNDS.find(d => d.r === rows[0].r);
+  const lastGP = ROUNDS.find(d => d.r === rows[rows.length - 1].r);
+
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Place à l'arrivée de ${esc(code)} manche par manche : ${wins} victoire${wins > 1 ? "s" : ""} sur la ligne du haut, ${outs} abandon${outs > 1 ? "s" : ""} hors du graphe.">
+    ${lines.map(p => `<line x1="${PL}" x2="${W}" y1="${y(p).toFixed(1)}" y2="${y(p).toFixed(1)}" stroke="${GRID}" stroke-width="1"/>`).join("")}
+    ${lines.map(p => svgTx(PL - 4, (y(p) + 3.4).toFixed(1), "P" + p, { anchor: "end" })).join("")}
+    <polyline points="${rows.map((r, i) => `${x(i).toFixed(1)},${(r.out ? yOut : y(r.pos)).toFixed(1)}`).join(" ")}"
+      fill="none" stroke="#56566C" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+    ${rows.map((r, i) => r.out
+      ? `<circle cx="${x(i).toFixed(1)}" cy="${yOut}" r="4" fill="#8E0400" stroke="#14141C" stroke-width="2"/>`
+      : `<circle cx="${x(i).toFixed(1)}" cy="${y(r.pos).toFixed(1)}" r="${r.pos === 1 ? 4.5 : 3.5}" fill="${r.pos === 1 ? INK : INK2}" stroke="#14141C" stroke-width="2"/>`).join("")}
+    ${svgTx(PL, H - 3, "M" + rows[0].r + (firstGP ? " · " + firstGP.cc : ""))}
+    ${svgTx(W, H - 3, "M" + rows[rows.length - 1].r + (lastGP ? " · " + lastGP.cc : ""), { anchor: "end" })}
+  </svg>`;
+}
+
+/** Écart de place par manche : divergent autour de zéro, vers le haut
+    le premier pilote. Deux étiquettes seulement — une valeur par
+    colonne serait illisible à 390 px. */
+function duelChart(pairs, nameA, nameB) {
+  if (!pairs.length) return "";
+  const W = 358, H = 126, PL = 30, PT = 10, PB = 14;
+  const mid = PT + (H - PT - PB) / 2;
+  const maxAbs = Math.max(3, ...pairs.map(p => Math.abs(p.v)));
+  const half = (H - PT - PB) / 2 - 6;
+  const bw = Math.max(5, Math.min(11, (W - PL - 8) / pairs.length - 3.5));
+  const step = (W - PL - 8) / pairs.length;
+  const h = v => Math.max(3, Math.abs(v) / maxAbs * half);
+  const ticks = [maxAbs, Math.round(maxAbs / 2)].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
+
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Écart de place par manche : vers le haut ${esc(nameA)} devant, vers le bas ${esc(nameB)} devant.">
+    ${ticks.map(t => [mid - t / maxAbs * half, mid + t / maxAbs * half].map(yy =>
+      `<line x1="${PL}" x2="${W}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#20202C" stroke-width="1"/>` +
+      svgTx(PL - 4, (yy + 3.4).toFixed(1), String(t), { anchor: "end" })).join("")).join("")}
+    <line x1="${PL}" x2="${W}" y1="${mid}" y2="${mid}" stroke="#43435A" stroke-width="1"/>
+    ${svgTx(PL - 4, mid + 3.4, "0", { anchor: "end", fill: "#9494A6" })}
+    ${pairs.map((p, i) => {
+      const cx = PL + 4 + i * step;
+      const hh = h(p.v);
+      const up = p.v > 0;
+      if (!p.v) return `<rect x="${cx.toFixed(1)}" y="${(mid - 1.5).toFixed(1)}" width="${bw.toFixed(1)}" height="3" fill="${INK2}"/>`;
+      return `<rect x="${cx.toFixed(1)}" y="${(up ? mid - hh : mid).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="2.5" fill="${up ? INK : INK2}"/>`;
+    }).join("")}
+  </svg>`;
+}
+
+/** Évolution du championnat : deux séries, donc une légende, et deux
+    valeurs de gris. */
+function evoChart(a, b, codeA, codeB) {
+  const n = Math.max(a.length, b.length);
+  if (n < 2) return "";
+  const W = 358, H = 130, PL = 34, PT = 10, PB = 16;
+  const cum = rows => { let t = 0; return rows.map(r => (t += r.pts)); };
+  const ca = cum(a), cb = cum(b);
+  const top = Math.max(1, ca[ca.length - 1], cb[cb.length - 1]);
+  const x = i => PL + i / Math.max(1, n - 1) * (W - PL - 6);
+  const y = v => PT + (1 - v / top) * (H - PT - PB);
+  const ticks = [top, Math.round(top / 2)];
+  const line = (c, col) => `<polyline points="${c.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Points cumulés de ${esc(codeA)} et ${esc(codeB)} sur ${n} manches.">
+    ${ticks.map(t => `<line x1="${PL}" x2="${W}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="${GRID}" stroke-width="1"/>` +
+      svgTx(PL - 4, (y(t) + 3.4).toFixed(1), String(t), { anchor: "end" })).join("")}
+    ${line(cb, INK2)}${line(ca, INK)}
+    ${svgTx(PL, H - 3, "M1")}${svgTx(W, H - 3, "M" + n, { anchor: "end" })}
+  </svg>`;
+}
+
+/* ==================================================================
+   ÉTAT DE LA SAISON — un seul calcul, trois écrans l'utilisent
+   ================================================================== */
+
+/** Le titre est-il mathématiquement acquis ? Un leader n'est pas un
+    champion : on ne l'écrit que quand l'écart dépasse ce qui reste à
+    prendre (25 points par course, 8 de plus par sprint). */
+function seasonState(now) {
+  const done = ROUNDS.filter(rd => roundEnd(rd) <= now);
+  const left = ROUNDS.filter(rd => roundEnd(rd) > now);
+  const maxLeft = left.reduce((t, rd) => t + 25 + (rd.s.sprint ? 8 : 0), 0);
+  const gap = DRIVERS.length > 1 ? DRIVERS[0].pts - DRIVERS[1].pts : Infinity;
+  return { done: done.length, left: left.length, total: ROUNDS.length,
+           settled: DRIVERS.length > 0 && gap > maxLeft, gap, raced: RESULTS.length };
+}
+
+/* La barre rouge est arrimée au-dessus des onglets dès 24 h avant la
+   première séance : un héros en haut d'un écran de 844 px n'est pas
+   atteignable au pouce. Hors de cette fenêtre, pas d'aplat rouge. */
+function watchNow() {
+  const now = new Date();
+  const cur = current(now);
+  if (!cur) return null;
+  if (!cur.live && cur.s.start - now > 24 * 3600 * 1000) return null;
+  return cur;
+}
+
+/* ==================================================================
+   OUTILS DE TEMPS
+
+   Jour en trois lettres : « ven. 9 oct. 08:30 » passait à la ligne et
+   déformait les deux boîtes. La date complète reste au calendrier.
+   ================================================================== */
+
 function dayAbbr(d, tz) {
   return new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: tz })
     .format(d).replace(".", "").toUpperCase();
 }
 
-/* Le chrono : secondes seulement sous l'heure. Au-dela elles ne portent
-   aucune decision et c'etait le seul mouvement gratuit de l'ecran. */
+/* Le chrono : secondes seulement sous l'heure. Au-delà elles ne portent
+   aucune décision et c'était le seul mouvement gratuit de l'écran.
+   Seul monument qui reste en chasse fixe : il bat, et en chasse
+   proportionnelle la ligne entière se recompose à chaque seconde. */
 function chronoLine(ms) {
   const c = split(ms);
   const parts = ms < 3600000
@@ -1281,304 +1716,796 @@ function chronoLine(ms) {
     .join('<span class="sep">:</span>')}</div>`;
 }
 
-function frow(x, now) {
-  const k = KINDS[x.kind];
-  const past = x.end < now;
-  const live = isLive(x, now);
-  const v = verdict(x.kind, x.round.r);
-  const mark = { ok: "ABONNÉ", free: "GRATUIT", pay: "PAYANT", none: "—" }[v.level];
+/* ==================================================================
+   RENDU — En-tête contextuel
+
+   Le bandeau de marque ne disait rien : il répétait le nom de l'app
+   que l'on vient d'ouvrir. Il porte l'onglet et son contexte.
+   ================================================================== */
+
+const GEAR = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7.2h4.4M13.2 7.2H20M4 16.8h8.4M17.2 16.8H20"/><circle cx="10.8" cy="7.2" r="2.4"/><circle cx="14.8" cy="16.8" r="2.4"/></svg>`;
+const PLAY = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true"><path d="M8 5.5 18.5 12 8 18.5z" fill="currentColor"/></svg>`;
+
+function headFor(now) {
+  const st = seasonState(now);
+  if (state.tab === "paddock")
+    return ["PADDOCK", fmt(now, { weekday: "short", day: "numeric", month: "short", year: "numeric" }).toUpperCase()];
+  if (state.tab === "gp") {
+    const cur = current(now);
+    if (!cur) return [`BILAN ${SEASON}`, `HORS SAISON · ${st.raced}/${st.total} DISPUTÉES`];
+    const rd = cur.s.round;
+    return ["GRAND PRIX", `${rd.city.toUpperCase()} · MANCHE ${rd.r}/${st.total}`];
+  }
+  if (state.tab === "tv") {
+    const cur = current(now);
+    const sub = cur
+      ? `OÙ REGARDER · ${KINDS[cur.s.kind].tag}${cur.live ? " EN DIRECT" : ""}`
+      : "OÙ REGARDER · HORS SAISON";
+    return ["TV", sub];
+  }
+  if (state.tab === "rank")
+    return ["CLASSEMENTS", `SAISON ${SEASON} · ${st.left ? st.left + " MANCHE" + (st.left > 1 ? "S" : "") + " RESTANTE" + (st.left > 1 ? "S" : "") : "TERMINÉE"}`];
+  return ["RÉGLAGES", "PAYS · LANGUE · ABONNEMENTS"];
+}
+
+function renderTopbar() {
+  const now = new Date();
+  const [title, sub] = headFor(now);
+  const back = state.tab === "set"
+    ? `<button class="iconbtn" data-goto="${esc(state.prevTab || "paddock")}" aria-label="Revenir à l'écran précédent" style="margin-left:-8px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 9 12l5.5 6"/></svg></button>`
+    : "";
+
+  $("topbar").innerHTML = `
+    <div class="ab">
+      ${back}
+      <div class="ab-t">${esc(title)}<small>${esc(sub)}</small></div>
+      <div class="ab-r">
+        <span class="sync-l">${esc(syncShort())}</span>
+        <span class="syncdot s-${sync.state}" id="syncdot" aria-label="${esc(syncLabel())}" title="${esc(syncLabel())}"></span>
+        ${state.tab === "set" ? "" : `<button class="iconbtn" data-goto="set" aria-label="Réglages" style="margin-right:-8px">${GEAR}</button>`}
+      </div>
+    </div>
+    <div class="rule"></div>`;
+}
+
+/** Témoin de fraîcheur en version courte : « il y a 2 min ». */
+function syncShort() {
+  if (sync.state === "loading") return "lecture…";
+  if (sync.state === "live" && sync.at) return relDate(sync.at).replace("à l'instant", "à jour");
+  if (sync.state === "cache") return "hors ligne";
+  return "figé";
+}
+
+/* ==================================================================
+   RENDU — Paddock
+
+   Quatre natures d'objet dans une seule colonne, c'est un tiroir à
+   chaussettes : quatre pastilles, et le segment Actu digère les trois
+   autres au lieu de les lister.
+   ================================================================== */
+
+const PV = [["actu", "Actu"], ["pilotes", "Pilotes"], ["ecuries", "Écuries"], ["duels", "Duels"]];
+
+/** Les écuries à deux pilotes ou plus, duel = les deux mieux classés.
+    Trois pilotes dans une écurie arrive (changement en cours de
+    saison) : on le dit plutôt que d'en cacher un. */
+function teamPairs() {
+  return constructorTable().map(c => {
+    const ds = DRIVERS.filter(d => d.team === c.team).sort((a, b) => a.p - b.p);
+    return { team: c.team, pts: c.pts, p: c.p, all: ds, a: ds[0], b: ds[1] };
+  }).filter(t => t.a && t.b);
+}
+
+function renderPaddock() {
+  const v = state.pv;
+  const nav = `<div class="chipnav" role="group" aria-label="Vues du paddock">
+      ${PV.map(([k, l]) => `<button data-pv="${k}" aria-pressed="${v === k}">${esc(l)}</button>`).join("")}
+    </div>`;
+  let body = "";
+  if (v === "actu")    body = pvActu();
+  if (v === "pilotes") body = pvPilotes();
+  if (v === "ecuries") body = pvEcuries();
+  if (v === "duels")   body = pvDuels();
+  $("s-paddock").innerHTML = nav + body;
+}
+
+function pvActu() {
+  const st = seasonState(new Date());
+  let fil;
+  if (actus.state === "pending") {
+    fil = `<div class="loading">Lecture du fil…</div>`;
+  } else if (actus.state === "ok") {
+    const [une, ...rest] = actus.items;
+    const list = rest.slice(0, 8);
+    fil = `
+      <a class="une" href="${esc(une.u)}" target="_blank" rel="noopener noreferrer">
+        <span class="kerb"></span>
+        <span class="ghost" aria-hidden="true">${DRIVERS[0] ? DRIVERS[0].n : ""}</span>
+        <span class="une-k">${une.d ? `<i></i>LA UNE · ${esc(relDate(une.d).toUpperCase())}` : `<i></i>LA UNE`}</span>
+        <span class="une-t">${esc(une.t)}</span>
+        <span class="une-s">${esc((une.s || "").toUpperCase())}</span>
+      </a>
+      ${list.length ? `
+      <div class="lbl"><b>LE FIL</b><span class="n">${list.length} ARTICLE${list.length > 1 ? "S" : ""}</span></div>
+      <div class="nlist">${list.map(it => `
+        <a class="nrow" href="${esc(it.u)}" target="_blank" rel="noopener noreferrer">
+          <span class="nt">${esc(it.t)}</span>
+          <span class="nsrc">${esc(it.s || "source inconnue")}${it.d ? " · " + esc(relDate(it.d)) : ""}</span>
+        </a>`).join("")}</div>` : ""}`;
+  } else {
+    fil = `<div class="void"><b>Pas de fil pour l'instant</b>
+      <p>Le fichier <span class="mono">data/actus.json</span> n'a pas pu être lu : il n'a pas encore été produit, ou la page est ouverte hors réseau. Le reste de l'app ne dépend pas de lui.</p></div>`;
+  }
+
+  const pairs = teamPairs();
+  const lead = DRIVERS[0] ? teamPairs().find(t => t.all.some(d => d.code === DRIVERS[0].code)) : null;
+  const duel = lead || pairs[0];
+  const teams = constructorTable().slice(0, 5);
+  const maxT = teams.length ? (teams[0].pts || 1) : 1;
+
   return `
-    <button class="frow ${k.key ? "key" : ""} ${past ? "past" : ""}" data-open="${x.round.r}:${x.kind}">
-      <span class="ftag">${k.tag}</span>
-      <span class="fday">${dayShort(x.start)}</span>
-      ${live
-        ? `<span class="ftime"><span class="pill live"><span class="dot"></span>Direct</span></span>`
-        : `<span class="ftime">${hhmm(x.start)}</span>`}
-      <span class="fsrc ${v.level === "pay" ? "pay" : v.level === "none" ? "none" : ""}">${mark}</span>
+    ${fil}
+    ${duel ? `
+    <div class="lbl">DUEL DU JOUR<span class="n">${esc(duel.team.toUpperCase())}</span></div>
+    ${duelTeaser(duel)}` : ""}
+
+    ${teams.length ? `
+    <div class="lbl">ÉCURIES<span class="n">APRÈS ${st.raced} MANCHE${st.raced > 1 ? "S" : ""}</span></div>
+    <div class="tlist">${teams.map(c => teamRow(c, maxT)).join("")}</div>` : ""}`;
+}
+
+/** Bandeau de duel : le rapport de force en une barre, sans teinte. */
+function duelTeaser(t) {
+  const tot = t.a.pts + t.b.pts;
+  const sa = tot ? Math.round(t.a.pts / tot * 100) : 50;
+  const gap = t.a.pts - t.b.pts;
+  return `<button class="dteaser" data-duel="${esc(t.team)}" aria-label="Duel ${esc(t.a.last)} contre ${esc(t.b.last)}">
+      <span class="dt-l"><b>${esc(t.a.last)}</b><s>${t.a.pts} PTS · ${t.a.w} V.</s></span>
+      <span class="dt-c"><b>${gap >= 0 ? "+" : "−"}${Math.abs(gap)}</b><s>PTS</s></span>
+      <span class="dt-r"><b>${esc(t.b.last)}</b><s>${t.b.pts} PTS · ${t.b.w} V.</s></span>
+      <span class="dt-bar"><i style="width:${sa}%"></i><u style="width:${100 - sa}%"></u></span>
     </button>`;
 }
 
-function renderLive() {
+function teamRow(c, maxT) {
+  return `<button class="trow" data-duel="${esc(c.team)}" aria-label="Écurie ${esc(c.team)}, ${c.pts} points">
+      <span class="tp">${c.p}</span>
+      <span class="tn">${esc(c.team)}<s>${esc(c.drivers.join(" · ") || "—")}</s></span>
+      <span class="tv">${c.pts}</span>
+      <i style="width:calc((100% - 30px) * ${(c.pts / maxT).toFixed(3)})"></i>
+    </button>`;
+}
+
+function pvPilotes() {
+  const max = DRIVERS.length ? (DRIVERS[0].pts || 1) : 1;
+  return `
+    <div class="lbl"><b>LES PILOTES</b><span class="n">${DRIVERS.length} ENGAGÉS</span></div>
+    <div class="rlist">${DRIVERS.map(d => `
+      <button class="r2" data-driver="${esc(d.code)}" aria-label="Fiche de ${esc(d.first)} ${esc(d.last)}">
+        <span class="p">${d.p}</span>
+        <span class="who"><u>${esc(d.last)}</u><s>${esc(d.team)} · N°${d.n}</s></span>
+        <span class="pts"><u>${d.pts}</u><s>PTS</s></span>
+        <span class="mag"><i style="width:${Math.max(1, d.pts / max * 100).toFixed(1)}%"></i></span>
+      </button>`).join("")}</div>
+    <div class="fign">Un tap ouvre la fiche : points, victoires, place à l'arrivée manche par manche.</div>`;
+}
+
+function pvEcuries() {
+  const t = constructorTable();
+  const max = t.length ? (t[0].pts || 1) : 1;
+  const st = seasonState(new Date());
+  return `
+    <div class="lbl"><b>CHAMPIONNAT ÉCURIES</b><span class="n">APRÈS M${STANDINGS_AFTER}</span></div>
+    <div class="tlist">${t.map(c => teamRow(c, max)).join("")}</div>
+    <div class="fign">${st.raced} manches disputées. Un tap ouvre le duel entre coéquipiers de l'écurie.</div>`;
+}
+
+function pvDuels() {
+  const pairs = teamPairs();
+  if (!pairs.length) return `<div class="void"><b>Aucun duel calculable</b>
+    <p>Le classement chargé ne donne pas deux pilotes pour une même écurie.</p></div>`;
+  return `
+    <div class="lbl"><b>UN DUEL PAR ÉCURIE</b><span class="n">${pairs.length} ÉCURIES</span></div>
+    <div style="margin-top:6px">${pairs.map(duelTeaser).join("")}</div>
+    <div class="fign">Écart en points entre les deux coéquipiers les mieux classés. Les écuries à trois pilotes sur la saison sont signalées dans le duel.</div>`;
+}
+
+/* ==================================================================
+   RENDU — Grand Prix
+
+   Fusion de « En direct » et « Calendrier ». Le héros n'est pas « la
+   prochaine séance » : c'est l'objet le plus proche qui mérite une
+   alarme. Hors saison, l'onglet devient le bilan — même rang, même
+   icône, un autre état.
+   ================================================================== */
+
+function renderGP() {
   const now = new Date();
   const cur = current(now);
-  const el = $("s-live");
-
-  if (!cur) {
-    el.innerHTML = `<div class="empty">Saison ${SEASON} terminée.<br>Les 23 manches sont derrière nous.</div>`;
-    return;
-  }
+  if (!cur) { $("s-gp").innerHTML = bilan(now); return; }
 
   const { s, live } = cur;
   const rd = s.round;
   const k = KINDS[s.kind];
   const v = verdict(s.kind, rd.r);
-  const freeCount = sourcesFor(s.kind, rd.r).filter(b => b.kind === "free").length;
+  const sess = roundSessions(rd);
+  const wb = watchNow();
 
-  /* Le verdict remonte dans le hero : savoir OU regarder ne doit plus
-     coûter trois taps. Le bouton rouge lance la source retenue. */
-  const cta = v.src
-    ? `<button class="cta" data-open="${rd.r}:${s.kind}">
-         Ouvrir ${esc(v.src.name)}
-         <span class="sub">${freeCount ? `+ ${freeCount} gratuit${freeCount > 1 ? "s" : ""} →` : "voir tout →"}</span>
-       </button>`
-    : `<button class="cta" data-open="${rd.r}:${s.kind}">Où regarder <span class="sub">→</span></button>`;
+  const chip = v.src
+    ? `<a class="vchip v-${v.level}" data-goto="tv" href="#tv"><i></i><span>${esc(v.src.name.toUpperCase())} · ${v.src.kind === "free" ? "GRATUIT" : "ABONNEMENT"}${v.src.conf === "ok" ? " · VÉRIFIÉ" : " · À CONFIRMER"}</span></a>`
+    : `<a class="vchip v-none" data-goto="tv" href="#tv"><i></i><span>AUCUNE SOURCE RÉFÉRENCÉE</span></a>`;
 
-  const timing = live
-    ? `<div class="hrs">
-         <div class="hr"><div class="lbl">Commencée à</div><div class="val">${hhmm(s.start)}</div></div>
-         <div class="hr"><div class="lbl">Fin estimée</div><div class="val">${hhmm(s.end)}</div></div>
-       </div>`
-    : `<div class="hrs">
-         <div class="hr"><div class="lbl">Chez toi</div><div class="val">${dayAbbr(s.start)} ${hhmm(s.start)}</div></div>
-         <div class="hr"><div class="lbl">${esc(rd.city)}</div><div class="val">${dayAbbr(s.start, rd.tz)} ${hhmm(s.start, rd.tz)}</div></div>
-       </div>`;
+  $("s-gp").innerHTML = `
+    <div class="rail" role="group" aria-label="Séances du week-end">${sess.map(x => railSeg(x, s, now)).join("")}</div>
 
-  const head = live
-    ? `<div><span class="pill live"><span class="dot"></span>En direct</span>
-         <h1 class="session-name">${esc(k.long)}</h1></div>`
-    : `<div><div class="eyebrow">Dans</div>
-         ${chronoLine(s.start - now)}
-         <h1 class="session-name">${esc(k.long)}</h1></div>`;
-
-  const rest = roundSessions(rd).filter(x => x.end > now && x.kind !== s.kind);
-  const leader = DRIVERS[0];
-
-  el.innerHTML = `
-    <div class="stack-l">
-      <div class="hero">
-        ${head}
-        ${timing}
-        <div class="verdict compact v-${v.level}">
-          <span class="verdict-mark">●</span>
-          <div style="min-width:0">
-            <div class="verdict-title">${esc(v.title)}</div>
-            <div class="verdict-detail">${esc(v.detail)}</div>
-          </div>
-        </div>
-        ${cta}
+    <div class="hero">
+      <span class="kerb"></span>
+      <span class="ghost" aria-hidden="true">${esc(k.tag)}</span>
+      <span class="pill ${live ? "live" : "quiet"}" style="position:relative;align-self:flex-start">${live ? `<span class="dot"></span>EN DIRECT` : "EN DIRECT DANS"}</span>
+      <div id="gpchrono">${live ? "" : chronoLine(s.start - now)}</div>
+      <div style="position:relative">
+        <div style="font-family:var(--display);font-weight:800;font-size:25px;letter-spacing:.015em;text-transform:uppercase;line-height:1">${esc(k.long)}</div>
+        <div style="font-family:var(--mono);font-size:var(--floor);letter-spacing:.07em;color:var(--muted);margin-top:4px">${esc(rd.circuit.toUpperCase())} · ${esc(dayAbbr(s.start))} ${hhmm(s.start)}${rd.unknownTz ? "" : ` · ${hhmm(s.start, rd.tz)} AU CIRCUIT`}</div>
       </div>
-
-      ${rest.length ? `
-      <div class="sec">
-        <div class="sechead"><div class="eyebrow">Suite du week-end</div><span class="seccount">${rest.length} séance${rest.length > 1 ? "s" : ""}</span></div>
-        <div class="flat">${rest.map(x => frow(x, now)).join("")}</div>
-      </div>` : ""}
-
-      <div class="sec">
-        <div class="sechead"><div class="eyebrow">Championnat</div><span class="seccount">après M${STANDINGS_AFTER}</span></div>
-        <button class="champrow" data-goto="stats">
-          <span class="cpos">P1</span>
-          <span style="min-width:0">
-            <span class="rank-name" style="display:block">${esc(leader.first)} ${esc(leader.last)}</span>
-            <span class="rank-team" style="display:block">${esc(leader.team)} · ${leader.w} victoire${leader.w > 1 ? "s" : ""}</span>
-          </span>
-          <span style="margin-left:auto;text-align:right">
-            <span class="rank-val" style="display:block">${leader.pts}</span>
-            <span class="rank-sub" style="display:block">pts</span>
-          </span>
+      <div class="hact">
+        ${chip}
+        <button class="sqbtn" data-open="${rd.r}:${s.kind}" aria-label="Détail de la séance et liste des diffuseurs">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
         </button>
       </div>
+    </div>
 
-      <div class="sec">
-        <div class="eyebrow">Manches suivantes</div>
-        <div class="stack-s">
-          ${ROUNDS.filter(x => roundEnd(x) > now && x.r !== rd.r).slice(0, 3).map(miniRound).join("")}
-        </div>
-      </div>
-    </div>`;
+    <div class="lbl"><b>LES ${sess.length} SÉANCES</b><span class="n">${esc(dayShort(sess[0].start).toUpperCase())} — ${esc(dayShort(sess[sess.length - 1].start).toUpperCase())}</span></div>
+    <div class="dlist">${sess.map(x => sessRow(x, s, now)).join("")}</div>
+
+    ${wb ? "" : `<div class="fign">La barre rouge « Regarder » s'arrime au-dessus des onglets dans les 24 h qui précèdent la séance.</div>`}
+
+    <div class="lbl"><b>LE CALENDRIER</b><span class="n">${ROUNDS.length} MANCHES</span></div>
+    <div class="seg" role="group" aria-label="Période du calendrier">
+      <button data-past="0" aria-pressed="${!state.past}">À venir</button>
+      <button data-past="1" aria-pressed="${state.past}">Terminées</button>
+    </div>
+    ${state.live ? "" : `<div class="notice" style="margin-top:8px"><span>◆</span>
+      <div>Calendrier embarqué, figé au ${new Date(SNAPSHOT).toLocaleDateString("fr-FR")}. Il fonctionne hors ligne mais ne suit pas un changement d'horaire décidé après cette date.</div></div>`}
+    ${roundList(now, rd.r)}`;
 }
 
-function miniRound(rd) {
-  return `
-    <div class="round">
-      <div class="round-head" style="cursor:default">
-        <div class="round-flag">${flag(rd.cc)}</div>
-        <div>
-          <div class="round-id">MANCHE ${rd.r}</div>
-          <div class="round-title">${esc(rd.name)}</div>
-        </div>
-        <div class="round-when">${dayShort(new Date(rd.s.race))}</div>
-      </div>
-    </div>`;
-}
+const sameSession = (a, b) => !!a && !!b && a.kind === b.kind && a.round.r === b.round.r;
 
-/* ==================================================================
-   RENDU — Calendrier
-   ================================================================== */
-
-function srow(x, now) {
+function railSeg(x, currentSession, now) {
   const k = KINDS[x.kind];
   const past = x.end < now;
-  const live = isLive(x, now);
-  const free = sourcesFor(x.kind, x.round.r).some(b => b.kind === "free");
-  return `
-    <button class="srow ${k.key ? "key" : ""} ${past ? "past" : ""}" data-open="${x.round.r}:${x.kind}">
-      <span class="srow-tag">${k.tag}</span>
-      <span class="srow-day">${dayShort(x.start)}</span>
-      ${free && !past ? `<span class="pill free">Gratuit</span>` : ""}
-      ${live
-        ? `<span class="srow-time"><span class="pill live"><span class="dot"></span>Direct</span></span>`
-        : `<span class="srow-time">${hhmm(x.start)}</span>`}
+  const isNow = sameSession(x, currentSession);
+  const cls = [isNow ? "now" : "", past && !isNow ? "done" : "", k.key ? "key" : ""].filter(Boolean).join(" ");
+  return `<button class="${cls}" data-open="${x.round.r}:${x.kind}" aria-label="${esc(k.long)}${isNow ? " — séance en cours" : ""}">
+      <span class="rk">${k.tag === "QUALIFS" ? "QUAL" : k.tag === "SPRINT" ? "SPR" : k.tag === "COURSE" ? "GP" : k.tag}</span>
+      <span class="rt">${hhmm(x.start)}</span>
     </button>`;
 }
 
-function renderCal() {
-  const now = new Date();
+/** Ligne de séance : le verdict y tient en un mot, le vibreur marque
+    la séance en cours. */
+function sessRow(x, cur, now) {
+  const k = KINDS[x.kind];
+  const past = x.end < now;
+  const live = isLive(x, now);
+  const v = verdict(x.kind, x.round.r);
+  const mark = { ok: "ABONNÉ", free: "GRATUIT", pay: "PAYANT", none: "—" }[v.level];
+  const c = x.start - now;
+  return `<button class="drow ${past ? "done" : ""} ${sameSession(x, cur) ? "now" : ""}" data-open="${x.round.r}:${x.kind}">
+      <span class="d">${esc(dayAbbr(x.start).toLowerCase())} ${hhmm(x.start)}</span>
+      <span class="nm">${esc(k.long)}</span>
+      ${live ? `<span class="pill live" style="flex:none"><span class="dot"></span>Direct</span>`
+             : `<span class="h">${past ? mark : shortGap(c)}</span>`}
+    </button>`;
+}
+
+/** Délai en deux unités : au-delà du jour, les minutes ne décident
+    plus rien. */
+function shortGap(ms) {
+  const c = split(ms);
+  if (c.d > 0) return `${c.d}j ${pad(c.h)}h`;
+  if (c.h > 0) return `${c.h}h ${pad(c.m)}m`;
+  return `${c.m}m`;
+}
+
+/** Le calendrier : des filets dépliables, pas des cartes empilées. */
+function roundList(now, curR) {
   const list = state.past
     ? ROUNDS.filter(r => roundEnd(r) <= now).reverse()
     : ROUNDS.filter(r => roundEnd(r) > now);
-  const nextR = current(now)?.s.round.r;
+  if (!list.length) return `<div class="void"><b>Rien à afficher ici</b><p>Aucune manche dans cette période.</p></div>`;
 
-  $("s-cal").innerHTML = `
-    <div class="stack-l">
-      <div class="seg">
-        <button data-past="0" aria-pressed="${!state.past}">À venir</button>
-        <button data-past="1" aria-pressed="${state.past}">Terminées</button>
+  return `<div class="grps">${list.map(rd => {
+    const open = state.openRound === rd.r;
+    const done = roundEnd(rd) <= now;
+    const res = RESULTS.find(x => x.r === rd.r);
+    return `
+      <button class="grp" data-round="${rd.r}" aria-expanded="${open}">
+        <span class="gc" aria-hidden="true">${rd.r}</span>
+        <span class="gn">${esc(rd.city)}<s>${res ? "VAINQUEUR " + esc(res.winName.toUpperCase()) : esc(rd.circuit.toUpperCase())}</s></span>
+        <span class="gs">${esc(dayShort(new Date(rd.s.race)))}${rd.s.sprint ? " · SPRINT" : ""}</span>
+        <span class="gx">${open
+          ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10l6 5.5 6-5.5"/></svg>`
+          : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6 15 12l-5.5 6"/></svg>`}</span>
+      </button>
+      ${open ? `<div class="glist">
+        ${rd.unknownTz ? `<div class="notice" style="margin:8px 0"><span>◆</span><div>Circuit inconnu de la table des fuseaux : l'heure au circuit n'est pas affichée pour cette manche.</div></div>` : ""}
+        ${roundSessions(rd).map(x => sessRow(x, null, now)).join("")}
+      </div>` : ""}`;
+  }).join("")}</div>`;
+}
+
+/* ------------------------------------------------------------------
+   BILAN DE SAISON — l'état qui sert de décembre à mars.
+   Sans lui l'app est vide trois mois par an ; ce n'est donc pas un
+   message « saison terminée », c'est un écran.
+   ------------------------------------------------------------------ */
+
+function bilan(now) {
+  const st = seasonState(now);
+  const ch = DRIVERS[0];
+  if (!ch) return `<div class="void"><b>Aucun classement chargé</b><p>Le bilan a besoin du classement de la saison : il revient dès que l'app retrouve le réseau.</p></div>`;
+
+  /* Les résultats manche par manche nourrissent trois choses ici :
+     les podiums, la manche du titre et la courbe. On les demande à
+     l'ouverture du bilan, pas au lancement de l'app. */
+  const again = () => { if (state.tab === "gp" && !current(new Date())) renderGP(); };
+  loadPerf(ch.code, again);
+  if (DRIVERS[1]) loadPerf(DRIVERS[1].code, again);
+
+  const podiums = perfOf(ch.code) ? perfOf(ch.code).filter(r => !r.out && r.pos <= 3).length : null;
+  const titleRound = titleRoundOf();
+
+  /* La carte de la saison : plein = victoire du champion, filet =
+     autre vainqueur. La forme du titre se lit sans compter. */
+  const cells = ROUNDS.map(rd => {
+    const res = RESULTS.find(x => x.r === rd.r);
+    if (!res) return `<span class="mc pend"><span class="mn">${pad(rd.r)}</span><span class="mw">—</span><span class="mr">${esc(rd.cc)}</span></span>`;
+    const me = res.win === ch.code;
+    return `<button class="mc ${me ? "me" : ""}" data-open="${rd.r}:race" aria-label="Manche ${rd.r}, ${esc(rd.name)}, vainqueur ${esc(res.winName)}">
+        <span class="mn">${pad(rd.r)}</span><span class="mw">${esc(res.win || "—")}</span><span class="mr">${esc(rd.cc)}</span>
+      </button>`;
+  }).join("");
+
+  const a = perfOf(ch.code), b = DRIVERS[1] ? perfOf(DRIVERS[1].code) : null;
+  const evo = (a && a.length && b && b.length)
+    ? `<div class="lgd"><span><i style="background:${INK}"></i><b>${esc(ch.last.toUpperCase())}</b></span>
+         <span><i style="background:${INK2}"></i>${esc(DRIVERS[1].last.toUpperCase())}</span></div>
+       <div class="fig">${evoChart(a, b, ch.code, DRIVERS[1].code)}</div>`
+    : `<div class="${perf.pending.size ? "loading" : "fign"}">${perf.pending.size ? "Lecture des résultats manche par manche…" : "Points cumulés indisponibles — l'API ne sert pas le détail des manches pour cette saison. Le classement final ci-dessous reste exact."}</div>`;
+
+  const max = DRIVERS[0].pts || 1;
+
+  return `
+    <div class="champ">
+      <span class="kerb"></span>
+      <span class="ghost" aria-hidden="true">${ch.n}</span>
+      <span class="pill quiet" style="position:relative">${st.settled ? `CHAMPION DU MONDE ${SEASON}` : `LEADER AU TERME DE ${st.raced} MANCHES`}</span>
+      <div class="ch-n">${esc(ch.last)}</div>
+      <div class="ch-m">
+        <b class="mon">${ch.pts}</b><s>PTS</s>
+        <b class="mon">${ch.w}</b><s>VICT.</s>
+        ${podiums != null ? `<b class="mon">${podiums}</b><s>PODIUMS</s>` : ""}
       </div>
-      ${state.live ? "" : `
-      <div class="notice"><span>◆</span>
-        <div>Calendrier embarqué, figé au ${new Date(SNAPSHOT).toLocaleDateString("fr-FR")}. Fonctionne hors ligne mais ne suit pas un changement d'horaire décidé après cette date.</div>
-      </div>`}
-      <div class="stack-s">
-        ${list.length ? list.map(rd => roundCard(rd, now, nextR)).join("") : `<div class="empty">Rien à afficher ici.</div>`}
-      </div>
+      <span class="ch-s">${esc(ch.team.toUpperCase())} · N°${ch.n} · +${st.gap} PTS SUR ${esc((DRIVERS[1] || {}).last || "—").toUpperCase()}${titleRound ? `, HORS D'ATTEINTE DEPUIS LA M${titleRound}` : ""}</span>
+    </div>
+
+    <div class="lbl"><b>LA CARTE DE LA SAISON</b><span class="n">${ROUNDS.length} MANCHES</span></div>
+    <div class="map">${cells}</div>
+    <div class="mapk">PLEIN = VICTOIRE ${esc(ch.code)} · FILET = AUTRE VAINQUEUR · POINTILLÉ = NON COURUE</div>
+
+    <div class="lbl"><b>ÉVOLUTION DU CHAMPIONNAT</b></div>
+    ${evo}
+
+    <div class="lbl"><b>CLASSEMENT FINAL</b><span class="n">APRÈS M${STANDINGS_AFTER}</span></div>
+    <div class="rlist">${DRIVERS.slice(0, 12).map(d => rankRow(d, max, false)).join("")}</div>
+
+    <div class="lbl"><b>CHEZ LES ÉCURIES</b></div>
+    <div class="tlist">${constructorTable().slice(0, 5).map(c => teamRow(c, constructorTable()[0].pts || 1)).join("")}</div>
+
+    <div class="fign">Saison ${SEASON} · ${st.raced} manches renseignées sur ${ROUNDS.length}. Courbe et podiums recalculés depuis les résultats de chaque manche des deux premiers. Le témoin de fraîcheur passe au gris : ces données sont figées, pas hors ligne.</div>`;
+}
+
+/** La manche à partir de laquelle le dauphin ne pouvait plus repasser
+    devant. Calculée sur ces deux pilotes seulement — comparer tout le
+    plateau coûterait une requête par pilote — d'où la formulation
+    « untel hors d'atteinte », et non « titre acquis ». */
+function titleRoundOf() {
+  if (DRIVERS.length < 2) return null;
+  const a = perfOf(DRIVERS[0].code), b = perfOf(DRIVERS[1].code);
+  if (!a || !b || !a.length || !b.length) return null;
+  let ca = 0, cb = 0;
+  const n = Math.max(...a.map(r => r.r), ...b.map(r => r.r));
+  for (let r = 1; r <= n; r++) {
+    ca += (a.find(x => x.r === r) || { pts: 0 }).pts;
+    cb += (b.find(x => x.r === r) || { pts: 0 }).pts;
+    const left = ROUNDS.filter(rd => rd.r > r).reduce((t, rd) => t + 25 + (rd.s.sprint ? 8 : 0), 0);
+    if (ca - cb > left) return r;
+  }
+  return null;
+}
+
+/* ==================================================================
+   RENDU — TV
+
+   La liste de 25 chaînes à plat est refusée : 1 200 px de mur à faire
+   défiler à une main. Cinq favoris, puis un accordéon par pays qui
+   annonce sa réponse avant qu'on l'ouvre.
+   ================================================================== */
+
+const FAVS = ["fr-canalplus", "ch-rts", "be-tipik", "lu-rtl", "it-tv8"];
+
+function renderTV() {
+  const now = new Date();
+  const cur = current(now);
+  const kind = cur ? cur.s.kind : "race";
+  const roundNo = cur ? cur.s.round.r : (ROUNDS[ROUNDS.length - 1] || { r: 1 }).r;
+
+  const favs = FAVS.map(id => SOURCES.find(b => b.id === id)).filter(Boolean);
+  const rank = { ok: 0, likely: 1, check: 2 };
+  const eligible = favs.filter(b => applies(b, kind, roundNo)).sort((a, b) => {
+    const owned = (state.subs.includes(b.id) ? 1 : 0) - (state.subs.includes(a.id) ? 1 : 0);
+    if (owned) return owned;
+    const free = (b.kind === "free" ? 1 : 0) - (a.kind === "free" ? 1 : 0);
+    if (free) return free;
+    return rank[a.conf] - rank[b.conf];
+  });
+  const reco = eligible[0] || null;
+  /* Un seul aplat rouge par écran : si la barre « Regarder » est
+     arrimée en bas, c'est elle qui le porte. */
+  const redHere = !watchNow();
+
+  const rest = SOURCES.filter(b => !FAVS.includes(b.id));
+  const groups = new Map();
+  for (const b of rest) {
+    for (const cc of (b.ccs || [b.cc])) {
+      if (!groups.has(cc)) groups.set(cc, []);
+      groups.get(cc).push(b);
+    }
+  }
+  const ccs = [...groups.keys()].sort((x, y) => {
+    if (x === state.country) return -1;
+    if (y === state.country) return 1;
+    if (x === "INT") return 1;
+    if (y === "INT") return -1;
+    return countryLabel(x).localeCompare(countryLabel(y), "fr");
+  });
+  const nFree = rest.filter(b => b.kind === "free").length;
+
+  $("s-tv").innerHTML = `
+    <div class="vstrip">
+      <span class="syncdot s-${sync.state}"></span>
+      <span class="vs-t">${state.country === "all" ? "Tous pays confondus" : `Pays de référence : ${esc(countryLabel(state.country))}`}
+        <s>${esc(syncLabel().toUpperCase())}</s></span>
+      <button class="btn" data-goto="set" style="width:auto;flex:none;min-height:40px;padding:0 11px;font-size:12px">Changer</button>
+    </div>
+
+    <div class="lbl"><b>MES DIFFUSEURS</b><span class="n">${favs.length} FAVORIS</span></div>
+    <div class="chlist">${favs.map((b, i) => chRow(b, i + 1, reco && b.id === reco.id, redHere, kind, roundNo)).join("")}</div>
+    <div class="fign">Le vibreur marque le diffuseur à ouvrir maintenant pour ${esc(KINDS[kind].long.toLowerCase())}${cur ? "" : " de la dernière manche"}. ${state.country === "all" ? "Aucun pays de référence n'est choisi : le géoblocage n'est pas pris en compte." : ""}</div>
+
+    <div class="lbl"><b>SECOURS EN VOYAGE</b><span class="n">${rest.length} CHAÎNES · ${ccs.length} PAYS</span></div>
+    <div class="grps">${ccs.map(cc => {
+      const list = groups.get(cc).slice().sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "free" ? -1 : 1));
+      const fr = list.filter(b => b.kind === "free").length;
+      const open = state.openCc === cc;
+      return `
+        <button class="grp" data-cc="${esc(cc)}" aria-expanded="${open}">
+          <span class="gc" aria-hidden="true">${esc(cc === "INT" ? "INT" : cc)}</span>
+          <span class="gn">${esc(countryLabel(cc))}</span>
+          <span class="gs">${list.length} CHAÎNE${list.length > 1 ? "S" : ""} · ${fr} GRATUITE${fr > 1 ? "S" : ""}</span>
+          <span class="gx">${open
+            ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10l6 5.5 6-5.5"/></svg>`
+            : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6 15 12l-5.5 6"/></svg>`}</span>
+        </button>
+        ${open ? `<div class="glist">${list.map(b => schRow(b)).join("")}</div>` : ""}`;
+    }).join("")}</div>
+    <div class="fign">${nFree} chaînes gratuites hors favoris. Une chaîne publique est gratuite chez elle et géobloquée ailleurs : « ${rest.length} chaînes » n'est pas « ${rest.length} chaînes joignables ».</div>`;
+}
+
+const countryLabel = cc => cc === "INT" ? "International" : countryName(cc);
+
+/** Ce que la chaîne couvre, en trois mots. */
+function coverLabel(b) {
+  const c = b.covers;
+  if (b.rounds && b.rounds.length === 1) {
+    const rd = ROUNDS.find(r => r.r === b.rounds[0]);
+    return rd ? "GP DE " + rd.city.toUpperCase() : "UNE MANCHE";
+  }
+  if (b.rounds) return b.rounds.length + " MANCHES";
+  if (c.length >= 7) return "TOUTES LES SÉANCES";
+  if (c.includes("q") && c.includes("race")) return "QUALIFS ET COURSE";
+  if (c.includes("sprint") && c.includes("race")) return "SPRINTS ET COURSES";
+  if (c.includes("race")) return "LA COURSE";
+  return c.length + " TYPES DE SÉANCE";
+}
+
+function chRow(b, i, isReco, redHere, kind, roundNo) {
+  const covers = applies(b, kind, roundNo);
+  const owned = state.subs.includes(b.id);
+  const lvl = !covers ? "none" : owned ? "ok" : b.kind === "free" ? "free" : "pay";
+  const label = !covers ? "PAS " + KINDS[kind].tag : owned ? "ABONNÉ" : b.kind === "free" ? "GRATUIT" : "ABONNEMENT";
+  const target = state.customUrls[b.id] || LIVE_URLS[b.id] || b.url;
+  return `<div class="ch ${isReco ? "reco" : ""}">
+      <span class="ch-i">${isReco ? "" : i}</span>
+      <span class="ch-b"><u>${esc(b.name)}</u><s>${esc(countryLabel(b.cc).toUpperCase())} · ${coverLabel(b)}</s></span>
+      <span class="vchip v-${lvl}"><i></i>${label}</span>
+      <a class="ch-go ${isReco && redHere ? "" : "sm"}" href="${esc(target)}" target="_blank" rel="noopener noreferrer"
+         data-launch="${b.id}" aria-label="Ouvrir ${esc(b.name)} dans un nouvel onglet">${PLAY}</a>
     </div>`;
 }
 
-function roundCard(rd, now, nextR) {
-  const open = state.openRound === rd.r;
-  const done = roundEnd(rd) <= now;
-  const res = RESULTS.find(x => x.r === rd.r);
-
-  return `
-    <div class="round ${rd.r === nextR ? "next" : ""} ${done ? "done" : ""}" open-state="${open ? 1 : 0}">
-      <button class="round-head" data-round="${rd.r}" aria-expanded="${open}">
-        <div class="round-flag">${flag(rd.cc)}</div>
-        <div>
-          <div class="round-id">MANCHE ${rd.r}${rd.s.sprint ? ` · <span style="color:var(--warn)">SPRINT</span>` : ""}</div>
-          <div class="round-title">${esc(rd.name)}</div>
-          <div class="round-sub">${res ? `Vainqueur : ${esc(res.winName)}` : `${esc(rd.circuit)} · ${esc(rd.city)}`}</div>
-        </div>
-        <div class="round-when">${dayShort(new Date(rd.s.race))}<br><span class="chev">›</span></div>
-      </button>
-      ${open ? `<div class="sessions">
-        ${rd.suspect ? `<div class="notice" style="margin:8px"><span>◆</span>
-          <div>L'API renvoie un intitulé incohérent pour cette manche (« Bahrain Grand Prix in Malaysia »). Circuit et horaires sont ceux de Sepang. À confirmer.</div></div>` : ""}
-        ${roundSessions(rd).map(x => srow(x, now)).join("")}
-      </div>` : ""}
+function schRow(b) {
+  const target = state.customUrls[b.id] || LIVE_URLS[b.id] || b.url;
+  const owned = state.subs.includes(b.id);
+  const lvl = owned ? "ok" : b.kind === "free" ? "free" : "pay";
+  return `<div class="sch">
+      <span class="sn">${esc(b.name)}</span>
+      <span class="vchip v-${lvl}"><i></i>${owned ? "ABONNÉ" : b.kind === "free" ? "GRATUIT" : "ABONNEMENT"}</span>
+      <a class="ch-go sm" href="${esc(target)}" target="_blank" rel="noopener noreferrer"
+         data-launch="${b.id}" aria-label="Ouvrir ${esc(b.name)} dans un nouvel onglet">${PLAY}</a>
     </div>`;
 }
 
 /* ==================================================================
    RENDU — Classements
+
+   La première ligne est déjà le sujet : il suffit de la dire fort.
+   Une carte « champion » au-dessus du tableau répétait mot pour mot
+   la ligne 1 et volait 90 px.
    ================================================================== */
 
-function renderStats() {
-  const v = state.statsView;
-  $("s-stats").innerHTML = `
-    <div class="stack-l">
-      <div class="seg">
-        <button data-stats="drivers"  aria-pressed="${v === "drivers"}">Pilotes</button>
-        <button data-stats="teams"    aria-pressed="${v === "teams"}">Écuries</button>
-        <button data-stats="palmares" aria-pressed="${v === "palmares"}">Palmarès</button>
-      </div>
-      ${v === "drivers"  ? driversTable()  : ""}
-      ${v === "teams"    ? teamsTable()    : ""}
-      ${v === "palmares" ? palmaresTable() : ""}
-      <div class="prose">Classements arrêtés après la manche ${STANDINGS_AFTER}, le ${new Date(SNAPSHOT).toLocaleDateString("fr-FR")}. Source : API Jolpica-F1. Ils ne se mettent pas à jour tout seuls dans cette version hors ligne.</div>
-    </div>`;
+function renderRank() {
+  const v = state.rankView;
+  const st = seasonState(new Date());
+  $("s-rank").innerHTML = `
+    <div class="seg" role="group" aria-label="Classement affiché">
+      <button data-rank="drivers" aria-pressed="${v === "drivers"}">Pilotes</button>
+      <button data-rank="teams"   aria-pressed="${v === "teams"}">Écuries</button>
+    </div>
+    ${v === "drivers" ? driversTable(st) : teamsTable(st)}
+    <div class="fign">Classements arrêtés après la manche ${STANDINGS_AFTER}, source ${esc(sync.source)}. ${st.settled ? "Le titre pilote est mathématiquement acquis." : `Écart de ${st.gap} pts entre les deux premiers, ${st.left} manche${st.left > 1 ? "s" : ""} à courir.`}</div>`;
 }
 
-function driversTable() {
-  const max = DRIVERS[0].pts || 1;
+function rankRow(d, max, lead) {
+  const gap = DRIVERS[0] ? d.pts - DRIVERS[0].pts : 0;
+  if (lead) {
+    const st = seasonState(new Date());
+    return `<button class="r2 p1" data-driver="${esc(d.code)}" aria-label="Fiche de ${esc(d.first)} ${esc(d.last)}, premier du championnat">
+        <span class="kerb"></span><span class="ghost" aria-hidden="true">${d.n}</span>
+        <span class="p1-b">
+          <span class="pill quiet" style="position:relative">P1 · ${st.settled ? "CHAMPION " + SEASON : "LEADER"}</span>
+          <span class="p1-n">${esc(d.last)}<s>${esc(d.team.toUpperCase())} · N°${d.n} · ${d.w} VICTOIRE${d.w > 1 ? "S" : ""}</s></span>
+        </span>
+        <span class="p1-p"><b class="mon">${d.pts}</b><s>PTS</s></span>
+        <span class="mag"><i style="width:100%"></i></span>
+      </button>`;
+  }
+  return `<button class="r2" data-driver="${esc(d.code)}" aria-label="Fiche de ${esc(d.first)} ${esc(d.last)}">
+      <span class="p">${d.p}</span>
+      <span class="who"><u>${esc(d.last)}</u><s>${esc(d.team)}</s></span>
+      <span class="pts"><u>${d.pts}</u><s>${gap ? gap : "—"}</s></span>
+      <span class="mag"><i style="width:${Math.max(0.5, d.pts / max * 100).toFixed(1)}%"></i></span>
+    </button>`;
+}
+
+function driversTable(st) {
+  const max = DRIVERS.length ? (DRIVERS[0].pts || 1) : 1;
+  if (!DRIVERS.length) return `<div class="void"><b>Classement indisponible</b><p>Aucune donnée de championnat chargée.</p></div>`;
   return `
-    <div class="sec">
-      <div class="grouphead">
-        <div class="eyebrow">Championnat pilotes</div>
-        <div class="groupcount">après manche ${STANDINGS_AFTER}</div>
-      </div>
-      <div class="card rank">
-        ${DRIVERS.map(d => `
-          <div class="rank-row ${d.p === 1 ? "lead" : ""}">
-            <div class="rank-pos">${d.p}</div>
-            <div class="rank-who">
-              <div class="rank-name">${esc(d.last)} <span style="color:var(--muted);font-size:12px">${esc(d.first)}</span></div>
-              <div class="rank-team">${flag(d.nat)} ${esc(d.team)} · n°${d.n}${d.w ? ` · ${d.w} victoire${d.w > 1 ? "s" : ""}` : ""}</div>
-            </div>
-            <div>
-              <div class="rank-val">${d.pts}</div>
-              <div class="rank-sub">pts</div>
-            </div>
-            <div class="track"><span style="width:${Math.max(1, d.pts / max * 100)}%"></span></div>
-          </div>`).join("")}
-      </div>
-    </div>`;
+    <div class="lbl"><b>CHAMPIONNAT PILOTES</b><span class="n">APRÈS ${st.raced} / ${st.total}</span></div>
+    <div class="rlist">${DRIVERS.map((d, i) => rankRow(d, max, i === 0)).join("")}</div>`;
 }
 
-function teamsTable() {
+function teamsTable(st) {
   const t = constructorTable();
-  const max = t[0].pts || 1;
+  const max = t.length ? (t[0].pts || 1) : 1;
+  if (!t.length) return `<div class="void"><b>Classement indisponible</b><p>Aucune donnée de championnat chargée.</p></div>`;
   return `
-    <div class="sec">
-      <div class="grouphead">
-        <div class="eyebrow">Championnat constructeurs</div>
-        <div class="groupcount">après manche ${STANDINGS_AFTER}</div>
+    <div class="lbl"><b>CHAMPIONNAT ÉCURIES</b><span class="n">APRÈS ${st.raced} / ${st.total}</span></div>
+    <div class="tlist">${t.map(c => teamRow(c, max)).join("")}</div>
+    <div class="fign">L'écurie est un mot, pas une pastille : dix teintes saturées dont deux rouges proches du rouge d'action ne se distingueraient pas.</div>`;
+}
+
+/* ==================================================================
+   RENDU — Fiche pilote et duel
+
+   Les deux écrans qui portent le parti pris à son maximum : un
+   monument, une figure dense, aucune image. Le numéro de voiture en
+   fantôme donne la profondeur sans un octet de réseau.
+   ================================================================== */
+
+function openPers(p) {
+  state.pers = p;
+  const codes = p.type === "driver" ? [p.code] : [p.a, p.b];
+  for (const c of codes) loadPerf(c, () => { if (state.pers) renderPers(); });
+  renderPers();
+  $("pers-bg").classList.add("on");
+  $("pers").classList.add("on");
+  document.body.style.overflow = "hidden";
+}
+
+function closePers() {
+  state.pers = null;
+  $("pers-bg").classList.remove("on");
+  $("pers").classList.remove("on");
+  document.body.style.overflow = "";
+}
+
+function persBar(title, sub, right) {
+  return `<div class="sheet-bar">
+      <div class="ana-bar">
+        <button class="ana-back" id="pers-close" aria-label="Fermer">‹</button>
+        <div style="min-width:0">
+          <div class="ana-title">${esc(title)}</div>
+          <div class="ana-sub">${esc(sub)}</div>
+        </div>
       </div>
-      <div class="card rank">
-        ${t.map(c => `
-          <div class="rank-row ${c.p === 1 ? "lead" : ""}">
-            <div class="rank-pos">${c.p}</div>
-            <div class="rank-who">
-              <div class="rank-name">${esc(c.team)}</div>
-              <div class="rank-team">${c.drivers.join(" · ")}${c.w ? ` · ${c.w} victoire${c.w > 1 ? "s" : ""}` : ""}</div>
-            </div>
-            <div>
-              <div class="rank-val">${c.pts}</div>
-              <div class="rank-sub">pts</div>
-            </div>
-            <div class="track"><span style="width:${Math.max(1, c.pts / max * 100)}%"></span></div>
-          </div>`).join("")}
-      </div>
+      ${right || ""}
     </div>`;
 }
 
-function palmaresTable() {
-  const byDriver = new Map();
-  for (const r of RESULTS) byDriver.set(r.winName, (byDriver.get(r.winName) || 0) + 1);
-  const top = [...byDriver.entries()].sort((a, b) => b[1] - a[1]);
-  const poles = RESULTS.filter(r => r.pole).length;
+function renderPers() {
+  if (!state.pers) return;
+  const el = $("pers");
+  el.innerHTML = state.pers.type === "driver" ? driverSheet(state.pers.code) : duelSheet(state.pers);
+  const x = $("pers-close");
+  if (x) x.onclick = closePers;
+}
 
-  return `
-    <div class="sec">
-      <div class="eyebrow">Vainqueurs de la saison</div>
-      <div class="card">
-        ${RESULTS.slice().reverse().map(r => {
-          const rd = ROUNDS.find(x => x.r === r.r);
-          return `
-          <div class="podium">
-            <div class="podium-rd">R${r.r}</div>
-            <div class="podium-gp">${flag(rd.cc)} ${esc(rd.name.replace("Grand Prix ", "GP "))}</div>
-            <div class="podium-win">
-              <div class="podium-drv">${esc(r.winName)}</div>
-              <div class="podium-meta">${esc(r.winTeam)} · ${esc(r.time)}</div>
-            </div>
-          </div>`;
-        }).join("")}
-      </div>
+function driverSheet(code) {
+  const d = DRIVERS.find(x => x.code === code);
+  if (!d) return persBar("Pilote inconnu", "—") + `<div class="void"><b>Fiche indisponible</b><p>Ce pilote n'est pas dans le classement chargé.</p></div>`;
+  const rows = perfOf(code);
+  const st = seasonState(new Date());
+  const podiums = rows ? rows.filter(r => !r.out && r.pos <= 3).length : null;
+  const outs = rows ? rows.filter(r => r.out).length : null;
+  const mate = DRIVERS.filter(x => x.team === d.team && x.code !== code).sort((a, b) => a.p - b.p)[0];
+
+  const fig = rows === null
+    ? `<div class="loading">Lecture des résultats manche par manche…</div>`
+    : rows.length
+      ? `<button class="figw" data-dt="1" aria-expanded="${state.dt}" aria-label="${state.dt ? "Masquer" : "Afficher"} le tableau des ${rows.length} manches de ${esc(d.last)}">${finishChart(rows, code)}</button>
+         <div class="fign">POINT PLEIN SUR LA LIGNE P1 = VICTOIRE · POINT BAS = ABANDON${outs ? " (" + outs + ")" : ""} · TAPER LA FIGURE POUR LE TABLEAU</div>
+         ${state.dt ? `<div class="dlist">${rows.slice().reverse().map(r => {
+            const rd = ROUNDS.find(x => x.r === r.r);
+            return `<button class="drow" data-open="${r.r}:race">
+              <span class="d">M${r.r} · ${esc(rd ? rd.cc : "—")}</span>
+              <span class="nm">${esc(rd ? rd.city : "Manche " + r.r)}</span>
+              <span class="h">${r.out ? "AB" : "P" + r.pos}${r.grid ? ` <span style="color:var(--muted)">/ G${r.grid}</span>` : ""}</span>
+            </button>`;
+         }).join("")}</div>` : ""}`
+      : `<div class="void"><b>Place à l'arrivée indisponible</b><p>Les résultats manche par manche n'ont pas pu être lus — hors réseau, ou pilote absent de l'API pour cette saison.</p></div>`;
+
+  const last = rows && rows.length ? rows.slice(-4).reverse() : [];
+
+  return persBar(d.last.toUpperCase(), `FICHE PILOTE · ${SEASON}`) + `
+    <div class="fp">
+      <span class="kerb"></span>
+      <span class="fp-no mon" aria-hidden="true">${d.n}</span>
+      <span class="pill quiet" style="position:relative">${d.p === 1 && st.settled ? `CHAMPION DU MONDE ${SEASON}` : `P${d.p} AU CHAMPIONNAT`}</span>
+      <div class="fp-n">${esc(d.first)}<br>${esc(d.last)}</div>
+      <div class="fp-t">${esc(d.team.toUpperCase())} · ${esc((NAT_FR[d.nat] || countryName(d.nat)).toUpperCase())} · N°${d.n}</div>
     </div>
 
-    <div class="sec">
-      <div class="eyebrow">Résumé</div>
-      <div class="card rank">
-        ${top.map(([name, n]) => `
-          <div class="rank-row">
-            <div class="rank-pos">—</div>
-            <div class="rank-who"><div class="rank-name">${esc(name)}</div></div>
-            <div><div class="rank-val">${n}</div><div class="rank-sub">victoire${n > 1 ? "s" : ""}</div></div>
-          </div>`).join("")}
-      </div>
-      <div class="prose">${RESULTS.length} manches disputées sur 23. Poles renseignées pour ${poles} d'entre elles — l'API n'en publie pas au-delà.</div>
-    </div>`;
+    <div class="fp-stats">
+      <div><b class="mon">${d.pts}</b><s>POINTS</s></div>
+      <div><b class="mon">${d.w}</b><s>VICTOIRES</s></div>
+      <div><b class="mon">${podiums == null ? "—" : podiums}</b><s>PODIUMS</s></div>
+      <div><b class="mon">P${d.p}</b><s>CHAMPIONNAT</s></div>
+    </div>
+
+    <div class="lbl"><b>SA SAISON</b><span class="n">${rows ? rows.length : "—"} MANCHES COURUES</span></div>
+    ${fig}
+
+    ${mate ? `
+    <div class="lbl">FACE À SON COÉQUIPIER<span class="n">${esc(mate.first.toUpperCase())} ${esc(mate.last.toUpperCase())}</span></div>
+    ${duelTeaser({ team: d.team, a: d, b: mate })}` : ""}
+
+    ${last.length ? `
+    <div class="lbl">SES DERNIÈRES MANCHES</div>
+    <div class="dlist">${last.map(r => {
+      const rd = ROUNDS.find(x => x.r === r.r);
+      return `<button class="drow" data-open="${r.r}:race">
+          <span class="d">M${r.r} · ${esc(rd ? rd.cc : "—")}</span>
+          <span class="nm">${esc(rd ? rd.city : "Manche " + r.r)}${r.pos === 1 ? " · VAINQUEUR" : ""}</span>
+          <span class="h">${r.out ? "AB" : "P" + r.pos}</span>
+        </button>`;
+    }).join("")}</div>` : ""}
+
+    <div class="fign">Points, victoires et rang viennent du classement officiel. Places à l'arrivée et podiums sont recalculés depuis les résultats de chaque manche.</div>`;
+}
+
+/* Le duel de la DA portait un écart de rythme en secondes par tour :
+   il demande les temps au tour des 23 manches, soit plusieurs mégaoctets
+   par pilote. Le monument devient donc l'écart de points — le chiffre
+   qu'on vient réellement chercher — et la figure passe en écart de
+   place, calculable sur une seule requête par pilote. L'écart déclaré
+   est annoncé comme tel partout. */
+function duelSheet(p) {
+  const a = DRIVERS.find(x => x.code === p.a), b = DRIVERS.find(x => x.code === p.b);
+  if (!a || !b) return persBar("Duel", "—") + `<div class="void"><b>Duel indisponible</b><p>Un des deux pilotes n'est pas dans le classement chargé.</p></div>`;
+  const ra = perfOf(a.code), rb = perfOf(b.code);
+  const loading = ra === null || rb === null;
+
+  let h2hRace = [0, 0], h2hGrid = [0, 0], pod = [0, 0], pairs = [], best = null, worst = null;
+  if (!loading) {
+    for (const x of ra) {
+      const y = rb.find(z => z.r === x.r);
+      if (!y) continue;
+      if (!x.out && !y.out) {
+        if (x.pos < y.pos) h2hRace[0]++; else h2hRace[1]++;
+        const v = y.pos - x.pos;
+        pairs.push({ r: x.r, v });
+        if (!best || v > best.v) best = { r: x.r, v };
+        if (!worst || v < worst.v) worst = { r: x.r, v };
+      }
+      if (x.grid && y.grid) { if (x.grid < y.grid) h2hGrid[0]++; else h2hGrid[1]++; }
+    }
+    pod = [ra.filter(r => !r.out && r.pos <= 3).length, rb.filter(r => !r.out && r.pos <= 3).length];
+  }
+
+  const gap = a.pts - b.pts;
+  const tot = a.pts + b.pts;
+  const sa = tot ? Math.round(a.pts / tot * 100) : 50;
+  const extra = DRIVERS.filter(d => d.team === a.team && d.code !== a.code && d.code !== b.code);
+  const bar = (l, va, vb) => {
+    const t = (va + vb) || 1;
+    const wa = Math.max(14, Math.min(86, va / t * 100));
+    return `<div class="h2h-r"><span class="h2h-l">${esc(l)}</span>
+      <span class="h2h-b"><i style="width:${wa}%"><b>${va}</b></i><u style="width:${100 - wa}%"><b>${vb}</b></u></span></div>`;
+  };
+
+  return persBar("LE DUEL", `${a.team.toUpperCase()} · ${a.last.toUpperCase()} / ${b.last.toUpperCase()}`) + `
+    <div class="dh">
+      <span class="kerb"></span>
+      <span class="dh-k">ÉCART AU CHAMPIONNAT · APRÈS M${STANDINGS_AFTER}</span>
+      <div class="dh-m"><b class="mon">${gap >= 0 ? "+" : "−"}${Math.abs(gap)}</b><s>PTS</s></div>
+      <div class="dh-w">${esc(a.last.toUpperCase())} ${gap >= 0 ? "DEVANT" : "DERRIÈRE"} ${esc(b.last.toUpperCase())}, ${Math.abs(gap)} POINT${Math.abs(gap) > 1 ? "S" : ""} D'ÉCART${loading ? "" : `, ${h2hRace[0]} MANCHE${h2hRace[0] > 1 ? "S" : ""} DEVANT SUR ${pairs.length}`}</div>
+    </div>
+
+    <div class="tug">
+      <span class="tg-l"><b>${esc(a.last)}</b><s>N°${a.n}</s></span>
+      <span class="tg-r"><b>${esc(b.last)}</b><s>N°${b.n}</s></span>
+      <span class="tg-bar"><i style="width:${Math.max(8, Math.min(92, sa))}%"></i><u style="width:${100 - Math.max(8, Math.min(92, sa))}%"></u><em></em></span>
+      <span class="tg-n">${a.pts} PTS · ${a.w} V.</span><span class="tg-n r">${b.pts} PTS · ${b.w} V.</span>
+    </div>
+
+    <div class="lbl"><b>ÉCART DE PLACE PAR MANCHE</b><span class="n">PLACES</span></div>
+    ${loading ? `<div class="loading">Lecture des résultats manche par manche…</div>`
+      : pairs.length ? `
+      <div class="lgd">
+        <span><i style="background:${INK};height:8px;width:8px;border-radius:2px"></i><b>${esc(a.last.toUpperCase())}</b> devant</span>
+        <span><i style="background:${INK2};height:8px;width:8px;border-radius:2px"></i>${esc(b.last.toUpperCase())} devant</span></div>
+      <button class="figw" data-dt="1" aria-expanded="${state.dt}" aria-label="${state.dt ? "Masquer" : "Afficher"} le tableau des écarts manche par manche">${duelChart(pairs, a.last, b.last)}</button>
+      <div class="fign">${best ? `MEILLEUR ÉCART : M${best.r}, +${best.v} PLACES · ` : ""}${worst ? `PIRE : M${worst.r}, ${worst.v} PLACE${Math.abs(worst.v) > 1 ? "S" : ""}` : ""}<br>Manches où les deux pilotes sont classés uniquement — un abandon ne compte pas comme une défaite en piste. Taper la figure pour le tableau.</div>
+      ${state.dt ? `<div class="dlist">${pairs.slice().reverse().map(r => {
+          const rd = ROUNDS.find(x => x.r === r.r);
+          const xa = ra.find(z => z.r === r.r), xb = rb.find(z => z.r === r.r);
+          return `<button class="drow" data-open="${r.r}:race">
+            <span class="d">M${r.r} · ${esc(rd ? rd.cc : "—")}</span>
+            <span class="nm">P${xa.pos} / P${xb.pos}</span>
+            <span class="h">${r.v > 0 ? "+" : ""}${r.v}</span>
+          </button>`;
+        }).join("")}</div>` : ""}`
+      : `<div class="void"><b>Aucune manche comparable</b><p>Les deux pilotes n'ont pas de manche terminée en commun dans les données chargées.</p></div>`}
+
+    <div class="lbl"><b>FACE À FACE</b></div>
+    ${loading ? `<div class="loading">Lecture…</div>` : `
+    <div class="h2h">
+      ${bar("EN COURSE", h2hRace[0], h2hRace[1])}
+      ${bar("SUR LA GRILLE", h2hGrid[0], h2hGrid[1])}
+      ${bar("PODIUMS", pod[0], pod[1])}
+    </div>
+    <div class="fign">« Sur la grille » est la place de départ, pénalités comprises : ce n'est pas exactement le résultat des qualifications.</div>`}
+
+    <div class="lbl">LES DEUX FICHES</div>
+    <div class="dlist">
+      <button class="drow" data-driver="${esc(a.code)}"><span class="d">P${a.p}</span><span class="nm">${esc(a.last)}</span><span class="h">›</span></button>
+      <button class="drow" data-driver="${esc(b.code)}"><span class="d">P${b.p}</span><span class="nm">${esc(b.last)}</span><span class="h">›</span></button>
+    </div>
+    ${extra.length ? `<div class="fign">${esc(a.team)} a aligné ${extra.length + 2} pilotes cette saison. Le duel compare les deux mieux classés ; ${extra.map(d => esc(d.last)).join(", ")} ${extra.length > 1 ? "sont" : "est"} hors comparaison.</div>` : ""}`;
 }
 
 /* ==================================================================
@@ -1671,7 +2598,7 @@ function sourceCard(b) {
       <div class="src-actions">
         <a class="go" href="${esc(target)}" target="_blank" rel="noopener noreferrer" data-launch="${b.id}">Direct ↗</a>
         <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" data-launch="${b.id}">Accueil ↗</a>
-        <button data-copy="${esc(target)}" style="flex:0 0 auto;padding-inline:14px">⧉</button>
+        <button data-copy="${esc(target)}" style="flex:0 0 auto;min-width:40px;padding-inline:14px" aria-label="Copier le lien de ${esc(b.name)}">⧉</button>
       </div>
     </div>`;
 }
@@ -2001,16 +2928,17 @@ function renderWatchbar() {
   const cur = current(now);
   const bar = $("watchbar");
 
-  // Visible seulement quand c'est utile : en direct, ou à moins de 3 h.
-  if (!cur || (!cur.live && cur.s.start - now > 3 * 3600 * 1000)) {
+  /* Visible seulement quand c'est utile : en direct, ou dans les 24 h
+     qui précèdent. C'est la seule raison d'être de cette barre — le
+     héros d'un écran de 844 px n'est pas atteignable au pouce. */
+  if (!watchNow()) {
     bar.classList.remove("on");
     bar.innerHTML = "";
     return;
   }
 
   const k = KINDS[cur.s.kind];
-  const c = split(cur.s.start - now);
-  const sub = cur.live ? "en cours" : `dans ${c.h ? c.h + " h " : ""}${pad(c.m)} min`;
+  const sub = cur.live ? "en cours" : `dans ${shortGap(cur.s.start - now)}`;
 
   bar.classList.add("on");
   bar.innerHTML = `
@@ -2026,15 +2954,17 @@ function renderWatchbar() {
 
 function render() {
   renderTopbar();
-  if (state.tab === "live")  renderLive();
-  if (state.tab === "cal")   renderCal();
-  if (state.tab === "stats") renderStats();
-  if (state.tab === "set")   renderSet();
+  if (state.tab === "paddock") renderPaddock();
+  if (state.tab === "gp")      renderGP();
+  if (state.tab === "tv")      renderTV();
+  if (state.tab === "rank")    renderRank();
+  if (state.tab === "set")     renderSet();
   const z = $("zone"); if (z) z.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
   renderWatchbar();
 }
 
 function show(tab) {
+  if (state.tab !== "set") state.prevTab = state.tab;
   state.tab = tab;
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
   $("s-" + tab).classList.add("on");
@@ -2068,19 +2998,51 @@ document.querySelector(".app").addEventListener("click", e => {
   const open = e.target.closest("[data-open]");
   if (open) { const [r, k] = open.dataset.open.split(":"); openSheet(Number(r), k); return; }
 
+  const drv = e.target.closest("[data-driver]");
+  if (drv) { state.dt = false; openPers({ type: "driver", code: drv.dataset.driver }); return; }
+
+  const duel = e.target.closest("[data-duel]");
+  if (duel) {
+    const t = teamPairs().find(x => x.team === duel.dataset.duel);
+    if (t) { state.dt = false; openPers({ type: "duel", team: t.team, a: t.a.code, b: t.b.code }); }
+    return;
+  }
+
+  const pv = e.target.closest("[data-pv]");
+  if (pv) { state.pv = pv.dataset.pv; renderPaddock(); window.scrollTo(0, 0); return; }
+
   const round = e.target.closest("[data-round]");
   if (round) {
     const n = Number(round.dataset.round);
     state.openRound = state.openRound === n ? null : n;
-    renderCal();
+    renderGP();
     return;
   }
   const past = e.target.closest("[data-past]");
-  if (past) { state.past = past.dataset.past === "1"; state.openRound = null; renderCal(); return; }
+  if (past) { state.past = past.dataset.past === "1"; state.openRound = null; renderGP(); return; }
 
-  const stats = e.target.closest("[data-stats]");
-  if (stats) { state.statsView = stats.dataset.stats; renderStats(); }
+  const cc = e.target.closest("[data-cc]");
+  if (cc) { state.openCc = state.openCc === cc.dataset.cc ? null : cc.dataset.cc; renderTV(); return; }
+
+  const rk = e.target.closest("[data-rank]");
+  if (rk) { state.rankView = rk.dataset.rank; renderRank(); return; }
+
+  /* Le lancement d'un diffuseur depuis l'onglet TV : on mémorise la
+     dernière source, le lien s'ouvre normalement. */
+  const launch = e.target.closest("[data-launch]");
+  if (launch) { state.lastSrc = launch.dataset.launch; store.set("lastSrc", state.lastSrc); }
 });
+
+/* Fiche pilote et duel : mêmes gestes que la feuille de séance. */
+$("pers").addEventListener("click", e => {
+  const dt = e.target.closest("[data-dt]");
+  if (dt) { state.dt = !state.dt; renderPers(); return; }
+  const drv = e.target.closest("[data-driver]");
+  if (drv) { state.dt = false; openPers({ type: "driver", code: drv.dataset.driver }); return; }
+  const op = e.target.closest("[data-open]");
+  if (op) { const [r, k] = op.dataset.open.split(":"); closePers(); openSheet(Number(r), k); }
+});
+$("pers-bg").onclick = closePers;
 
 /* Actions dans la feuille : déplier une source, ouvrir, copier. */
 $("sheet").addEventListener("click", async e => {
@@ -2137,9 +3099,19 @@ $("sheet").addEventListener("click", async e => {
 $("sheet-bg").onclick = closeSheet;
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 
+/* Seul le chrono bat à la seconde : re-rendre l'onglet entier
+   reconstruirait les 23 manches du calendrier soixante fois par
+   minute. Le reste se rafraîchit à la minute. */
+let ticks = 0;
 setInterval(() => {
-  if (state.tab === "live") renderLive();
+  ticks++;
+  if (state.tab === "gp") {
+    const c = $("gpchrono"), cur = current(new Date());
+    if (c && cur && !cur.live) c.innerHTML = chronoLine(cur.s.start - new Date());
+    else if (c && cur && cur.live) renderGP();
+  }
   renderWatchbar();
+  if (ticks % 60 === 0 && !state.pers && !state.sheet && !(typeof ana !== "undefined" && ana.open)) render();
 }, 1000);
 
 (function meta() {
@@ -2199,6 +3171,13 @@ const CIRCUITS = {
 };
 
 const TEAM_SHORT = { "RB F1 Team":"RB", "Alpine F1 Team":"Alpine", "Haas F1 Team":"Haas", "Cadillac F1 Team":"Cadillac" };
+/* Nom français des nationalités rencontrées : la fiche pilote
+   affichait « AR » au milieu d'une ligne lisible. */
+const NAT_FR = { IT:"Italie", GB:"Royaume-Uni", MC:"Monaco", NL:"Pays-Bas", AU:"Australie", FR:"France",
+  NZ:"Nouvelle-Zélande", AR:"Argentine", BR:"Brésil", DE:"Allemagne", ES:"Espagne", TH:"Thaïlande",
+  JP:"Japon", CA:"Canada", FI:"Finlande", MX:"Mexique", US:"États-Unis", CH:"Suisse", BE:"Belgique",
+  DK:"Danemark", SE:"Suède" };
+
 const NAT_CC = { Italian:"IT", British:"GB", Monegasque:"MC", Dutch:"NL", Australian:"AU", French:"FR",
   "New Zealander":"NZ", Argentine:"AR", Brazilian:"BR", German:"DE", Spanish:"ES", Thai:"TH", Japanese:"JP",
   Canadian:"CA", Finnish:"FI", Mexican:"MX", American:"US", Swiss:"CH", Belgian:"BE", Danish:"DK", Swedish:"SE" };
@@ -2401,8 +3380,9 @@ document.addEventListener("visibilitychange", () => {
   }
 })();
 
-show("live");
+show("paddock");
 refreshAll();
+loadActus();
 
 /* Raccourci : ouvrir la page sur #watch va droit à la séance courante.
    Permet une seconde icône d'écran d'accueil qui lance en un tap. */
@@ -2672,7 +3652,7 @@ function sectorTable() {
           <tbody>${rows.map(r => `<tr><td>${esc(drvCode(r.n))}</td>${cell(r.s1, "s1")}${cell(r.s2, "s2")}${cell(r.s3, "s3")}${cell(r.lap, "lap")}</tr>`).join("")}</tbody>
         </table>
       </div>
-      <div class="prose">En vert, le meilleur de la sélection sur chaque colonne. Les meilleurs secteurs ne proviennent pas forcément du même tour : leur somme est un tour théorique, pas un tour réalisé.</div>
+      <div class="prose">En encre claire, le meilleur de la sélection sur chaque colonne. Les meilleurs secteurs ne proviennent pas forcément du même tour : leur somme est un tour théorique, pas un tour réalisé.</div>
     </div>`;
 }
 
